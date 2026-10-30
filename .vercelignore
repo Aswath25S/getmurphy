@@ -1,0 +1,9 @@
+# Only the site itself is published: index.html, css/, js/.
+BUILD_SPEC.md
+README.md
+package.json
+reference/
+tests/
+murphy-site-starter/
+.DS_Store
+**/.DS_Store
