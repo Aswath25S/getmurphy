@@ -1,0 +1,195 @@
+// sections.js: renderers for the exhibits, shared by the framework pages and the country pages.
+import {C, ORDER, BASE, FIT, RISKS, DIM, PH, VLOG, SRC} from './data.js';
+import {computeAll, isBase, weightedScores, baseWeights, fitAverages, fmt, money} from './model.js';
+import {barRows, harvey} from './charts.js';
+import {VERDICTS, MARKET, COMPETITION, NEXT, TRIGGERS} from './content.js';
+import {$, esc, href, countryPath} from './site.js';
+
+const CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const andList = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+export const sevChip = s => `<span class="chip ${s === 'High' ? 'no' : s === 'Med' ? 'wait' : 'ok'}">${s}</span>`;
+
+/* ---------- verdicts ---------- */
+// The green band: one cell per market, each linking to its country case.
+export function renderVerdictBand(host) {
+  host.innerHTML = ORDER.map(c => {
+    const v = VERDICTS[c];
+    return `<div class="v"><span class="chip${v.go ? ' go' : ''}">${v.go ? CHECK : ''}${v.status}</span><h3>${C[c].name}</h3>`
+      + `<p class="one">${v.one}</p><p class="body">${v.body}</p>`
+      + `<a class="more" href="${href(countryPath(c))}">Read the ${C[c].name} case <span aria-hidden="true">→</span></a></div>`;
+  }).join('');
+}
+
+export const verdictChip = c => `<span class="chip ${VERDICTS[c].chip}">${VERDICTS[c].go ? CHECK : ''}${VERDICTS[c].status}</span>`;
+
+/* ---------- Exhibit 2 and 3: market ---------- */
+export function renderMarketTable(tbody) {
+  const cell = ([v, note]) => `<td>${v}<small>${note}</small></td>`;
+  tbody.innerHTML = ORDER.map(c => {
+    const r = MARKET[c];
+    return `<tr${c === 'PL' ? ' class="hl"' : ''}><th>${C[c].name}</th>${cell(r.book)}${cell(r.growth)}${cell(r.signal)}<td>${r.land}</td></tr>`;
+  }).join('');
+}
+
+export function renderPoolChart(host, m) {
+  barRows(host, ORDER.map(c => ({
+    key: c, label: C[c].name, v: m[c].pool, hi: c === 'PL',
+    tip: () => `<b>${C[c].name}</b><br>Fee pool $${m[c].pool.toFixed(0)}M a year<br>Book $${(C[c].book / 1e9).toFixed(0)}bn · ${C[c].sig} · price index ${C[c].price.toFixed(1)}`,
+  })), {min: 0, max: Math.max(...ORDER.map(c => m[c].pool)) * 1.05, show: v => money(v, 0)});
+}
+
+/* ---------- Exhibit 4: competition ---------- */
+export function competitionCard(c, {withName = true} = {}) {
+  const x = COMPETITION[c];
+  const meter = [1, 2, 3, 4, 5].map(i => `<i${i <= x.intensity ? ' class="f"' : ''}></i>`).join('');
+  return `<article class="cc"><span class="label">${withName ? C[c].name + ' · ' : ''}Intensity ${x.intensity} of 5</span>`
+    + `<div class="meter" aria-hidden="true">${meter}</div>`
+    + `<ul>${x.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
+    + `<p class="ws"><b>Open space:</b> ${x.open}</p></article>`;
+}
+
+/* ---------- Exhibit 5: fit ---------- */
+export function renderFitTable(tbody) {
+  tbody.innerHTML = FIT.map(([dim, vals, notes]) =>
+    `<tr><th>${esc(dim)}</th>${vals.map((v, i) => `<td><span class="hb">${harvey(v)}<span><span class="sr">${v} of 4. </span>${esc(notes[i])}</span></span></td>`).join('')}</tr>`
+  ).join('') + `<tr class="hl"><th>Average (of 4)</th>${fitAverages().map(a => `<td><b>${a.toFixed(1)}</b></td>`).join('')}</tr>`;
+}
+
+export function renderHarveyLegend(host) {
+  host.innerHTML = ['None', 'Weak', 'Partial', 'Strong', 'Full'].map((name, v) => `<span class="hb">${harvey(v)}${name}</span>`).join('');
+}
+
+/* ---------- Exhibit 7: risks ---------- */
+export function renderRisks(host, code) {
+  const rows = code ? RISKS.filter(r => r[0] === C[code].name) : RISKS;
+  host.classList.toggle('single', !!code);
+  host.innerHTML = rows.map(([country, title, body, likelihood, impact]) =>
+    `<div class="risk">${code ? '' : `<div class="ctry">${esc(country)}</div>`}<div class="what"><b>${esc(title)}</b><span>${esc(body)}</span></div>`
+    + `<div class="lv"><div>Likelihood ${sevChip(likelihood)}</div><div>Impact ${sevChip(impact)}</div></div></div>`
+  ).join('');
+}
+
+/* ---------- Exhibit 6: financial model (live) ---------- */
+export function initFinancials() {
+  const sFee = $('sFee'), sK = $('sK'), sShare = $('sShare');
+  const set = ({fee, K, share}) => { sFee.value = fee; sK.value = K; sShare.value = share; };
+
+  function render() {
+    const params = {fee: +sFee.value, K: +sK.value, share: +sShare.value};
+    $('oFee').textContent = params.fee.toFixed(1) + '%';
+    $('oK').textContent = String(+params.K.toFixed(2)) + '×';
+    $('oShare').textContent = params.share + '%';
+    $('scen').lastElementChild.textContent = isBase(params) ? 'Base case' : 'Custom scenario';
+
+    const m = computeAll(params);
+
+    const cums = ORDER.map(c => m[c].cum);
+    barRows($('cumChart'), ORDER.map(c => ({
+      key: c, label: C[c].name, v: m[c].cum, hi: c === 'PL',
+      tip: () => `<b>${C[c].name}</b><br>Y1 ${fmt(m[c].con[0])} · Y2 ${fmt(m[c].con[1])} · Y3 ${fmt(m[c].con[2])} ($M)<br>Break-even share ${m[c].be.toFixed(1)}%`,
+    })), {min: Math.min(0, ...cums) * 1.15, max: Math.max(0.5, ...cums) * 1.1, show: v => money(v, 1)});
+
+    $('finTable').tBodies[0].innerHTML = ORDER.map(c => {
+      const r = m[c], x = C[c];
+      return `<tr${c === 'PL' ? ' class="hl"' : ''}><th><a href="${href(countryPath(c))}">${x.name}</a></th><td class="n">${money(r.pool, 0)}</td>`
+        + r.rev.map(v => `<td class="n">${fmt(v)}</td>`).join('')
+        + `<td class="n">${x.cost.map(v => v.toFixed(1)).join(' / ')}</td><td class="n">${fmt(r.con[2])}</td><td class="n">${r.be.toFixed(1)}%</td></tr>`;
+    }).join('');
+
+    const positive = ORDER.filter(c => m[c].cum > 0).map(c => C[c].name);
+    const leader = ORDER.slice().sort((a, b) => m[b].cum - m[a].cum)[0];
+    $('finNote').textContent = positive.length
+      ? `${C[leader].name} leads. ${andList(positive)} ${positive.length > 1 ? 'are' : 'is'} positive over 3 years.`
+      : 'No market is positive over 3 years at these settings.';
+  }
+
+  set(BASE);
+  [sFee, sK, sShare].forEach(s => s.addEventListener('input', render));
+  $('resetFin').addEventListener('click', () => { set(BASE); render(); });
+  render();
+}
+
+/* ---------- Exhibit 8: scorecard (live) ---------- */
+export function initScorecard() {
+  $('scoreTable').tBodies[0].innerHTML = DIM.map(([k, label, , scores]) =>
+    `<tr><th>${esc(label)}</th><td class="n"><span class="wcell"><input type="range" id="w-${k}" min="0" max="50" step="5" aria-label="Weight for ${esc(label)}"><output id="ow-${k}" for="w-${k}"></output></span></td>`
+    + scores.map(s => `<td class="n">${s}</td>`).join('') + '</tr>'
+  ).join('') + `<tr class="hl"><th>Weighted score</th><td></td>${ORDER.map(c => `<td class="n"><b id="tot-${c}"></b></td>`).join('')}</tr>`;
+
+  const set = ws => DIM.forEach(([k], i) => { $('w-' + k).value = ws[i]; });
+  function render() {
+    const ws = DIM.map(([k]) => +$('w-' + k).value);
+    const sum = ws.reduce((a, b) => a + b, 0);
+    DIM.forEach(([k], i) => { $('ow-' + k).textContent = (sum ? Math.round(ws[i] / sum * 100) : 0) + '%'; });
+    const ranked = weightedScores(ws);
+    ranked.forEach(r => { $('tot-' + r.code).textContent = r.score.toFixed(2); });
+    barRows($('rankChart'), ranked.map((r, i) => ({
+      key: r.code, rank: i + 1, label: C[r.code].name, v: r.score, hi: r.code === 'PL',
+      tip: () => `<b>${C[r.code].name}</b><br>Weighted score ${r.score.toFixed(2)} of 5`,
+    })), {min: 0, max: 5, show: v => v.toFixed(2)});
+    const [first, second] = ranked;
+    $('rankNote').textContent = sum
+      ? `${C[first.code].name} ranks first, ${(first.score - second.score).toFixed(2)} points ahead of ${C[second.code].name}.`
+      : 'Set at least one weight above zero to rank the markets.';
+  }
+
+  set(baseWeights());
+  DIM.forEach(([k]) => $('w-' + k).addEventListener('input', render));
+  $('resetW').addEventListener('click', () => { set(baseWeights()); render(); });
+  render();
+}
+
+/* ---------- Exhibit 9: plan tabs ---------- */
+export function buildPlan(tlist, phases) {
+  tlist.innerHTML = PH.map(([when, name], i) =>
+    `<li role="presentation"><button type="button" role="tab" id="tab-${i}" aria-controls="ph-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><small>${esc(when)}</small>${esc(name)}</button></li>`
+  ).join('');
+  phases.innerHTML = PH.map(([when, name, title, rows], i) =>
+    `<div class="app phase" role="tabpanel" id="ph-${i}" aria-labelledby="tab-${i}"${i ? ' hidden' : ''}>`
+    + `<div class="app-h"><b>${esc(name)}: ${esc(title)}</b><span class="rt">${esc(when)}</span></div>`
+    + `<div class="app-b">${rows.map(([k, v]) => `<div class="prow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div></div>`
+  ).join('');
+
+  const tabs = [...tlist.querySelectorAll('[role="tab"]')];
+  const select = i => tabs.forEach((t, j) => {
+    t.setAttribute('aria-selected', String(i === j));
+    t.tabIndex = i === j ? 0 : -1;
+    $('ph-' + j).hidden = i !== j;
+  });
+  const KEYS = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1};
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', e => {
+      let n;
+      if (e.key in KEYS) n = (i + KEYS[e.key] + tabs.length) % tabs.length;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      select(n);
+      tabs[n].focus();
+    });
+  });
+}
+
+export function nextCard(c) {
+  const x = NEXT[c];
+  return `<div class="cc"><span class="chip ${x.chip}">${x.label}</span><p class="sub2">${x.text}</p></div>`;
+}
+
+// Exhibit 10. With a country code, only the triggers that affect that market.
+export function renderTriggers(host, code) {
+  host.innerHTML = TRIGGERS.filter(([codes]) => !code || codes.includes(code))
+    .map(([, text]) => `<li><span>${text}</span></li>`).join('');
+}
+
+/* ---------- Method: verification log and sources ---------- */
+export function renderMethod() {
+  // The last column holds the status chip markup from data.js, so it is not escaped.
+  $('vlog').tBodies[0].innerHTML = VLOG.map(([claim, value, source, how, result]) =>
+    `<tr><th class="wrap">${esc(claim)}</th><td>${esc(value)}</td><td>${esc(source)}</td><td>${esc(how)}</td><td>${result}</td></tr>`
+  ).join('');
+  $('srcList').innerHTML = SRC.filter(s => s[2]).map(([n, title, url]) =>
+    `<li id="s${n}"><span class="sn">[${n}]</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`
+  ).join('');
+}

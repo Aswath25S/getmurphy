@@ -1,0 +1,122 @@
+// site.js: shared page chrome (header, footer, pager), helpers, and the fixed model values quoted in the copy.
+import {C, ORDER, BASE, CURE, GM, DIM, VLOG, SRC, RISKS} from './data.js';
+import {computeAll, computeCountry, weightedScores, baseWeights, fitAverages, money} from './model.js';
+import {SLUG, COMPETITION} from './content.js';
+
+export const $ = id => document.getElementById(id);
+export const setK = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach(n => { n.textContent = v; });
+export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Relative path from the current page to the site root ("" on the home page, "../" one folder down).
+export const ROOT = document.body.dataset.root || '';
+export const PAGE = document.body.dataset.page;
+export const href = path => ROOT + path;
+
+// The framework, in reading order. n is the section number used in labels; w is the DIM key of its weight.
+export const PAGES = [
+  {id: 'approach', n: '01', nav: 'Approach', title: 'Approach', path: 'framework/approach.html'},
+  {id: 'market', n: '02', nav: 'Market', title: 'Market', path: 'framework/market.html', w: 'market'},
+  {id: 'competition', n: '03', nav: 'Competition', title: 'Competition', path: 'framework/competition.html', w: 'competition'},
+  {id: 'fit', n: '04', nav: 'Fit', title: 'Company fit', path: 'framework/fit.html', w: 'fit'},
+  {id: 'financials', n: '05', nav: 'Financials', title: 'Financials', path: 'framework/financials.html', w: 'finance'},
+  {id: 'risks', n: '06', nav: 'Risks', title: 'Risks', path: 'framework/risks.html', w: 'risk'},
+  {id: 'scorecard', n: '07', nav: 'Scorecard', title: 'Scorecard', path: 'framework/scorecard.html'},
+  {id: 'plan', n: '08', nav: 'Plan', title: 'Entry plan', path: 'framework/plan.html'},
+  {id: 'sources', n: '09', nav: 'Sources', title: 'Method & sources', path: 'framework/sources.html'},
+];
+export const countryPath = code => `countries/${SLUG[code]}.html`;
+
+/* ---------- header and footer ---------- */
+export function renderChrome() {
+  const active = PAGE === 'country' ? 'countries' : PAGE;
+  const link = (id, label, path) =>
+    `<li><a href="${href(path)}"${id === active ? ' class="on" aria-current="page"' : ''}>${label}</a></li>`;
+  const framework = PAGES.filter(p => p.id !== 'sources');
+  $('siteHeader').innerHTML =
+    `<div class="g"><div class="in bar">`
+    + `<a class="brand" href="${ROOT || './'}">Market Entry Case Study <small>Independent</small></a>`
+    + `<a class="cta" href="${href('framework/financials.html')}"><span class="cta-l">Explore the model</span><span class="cta-s">Model</span></a>`
+    + `</div></div>`
+    + `<nav class="links g" aria-label="Pages"><ol class="in nav-ol">`
+    + link('home', 'Overview', ROOT || './')
+    + framework.map(p => link(p.id, p.nav, p.path)).join('')
+    + `<li class="sep" aria-hidden="true"></li>`
+    + link('countries', 'Countries', 'countries/index.html')
+    + link('sources', 'Sources', 'framework/sources.html')
+    + `</ol></nav>`;
+
+  // Keep the active link in view when the link row scrolls (small screens). Scroll the list, not the page.
+  const ol = $('siteHeader').querySelector('ol'), on = ol.querySelector('a.on');
+  if (on && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.parentElement.offsetLeft - 16;
+
+  $('siteFooter').innerHTML = `<div class="in"><span><b>Market Entry Case Study</b> · An independent case study written for a Founder's Associate application.</span>`
+    + `<span>Not affiliated with or endorsed by Murphy. Data checked against sources on 30 October 2026.</span></div>`;
+}
+
+// Previous / next links at the foot of each framework page.
+export function renderPager() {
+  const host = $('pager');
+  if (!host) return;
+  const i = PAGES.findIndex(p => p.id === PAGE);
+  const prev = i > 0 ? PAGES[i - 1] : {n: '', title: 'Overview', path: ''};
+  const next = PAGES[i + 1] || {n: '', title: 'Country cases', path: 'countries/index.html'};
+  const card = (p, dir) => `<a class="pg ${dir}" href="${href(p.path) || './'}"><span class="label">${dir === 'prev' ? '← Previous' : 'Next →'}</span>`
+    + `<b>${p.n ? p.n + ' · ' : ''}${esc(p.title)}</b></a>`;
+  host.innerHTML = card(prev, 'prev') + card(next, 'next');
+}
+
+/* ---------- citations ---------- */
+// Turn every plain-text "[n]" inside <main> into a link to source n on the sources page.
+export function linkCitations() {
+  const known = new Set(SRC.map(s => s[0]));
+  const base = PAGE === 'sources' ? '' : href('framework/sources.html');
+  const walker = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT, {
+    acceptNode: n => /\[\d+\]/.test(n.nodeValue) && !n.parentElement.closest('a, #srcList')
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    node.nodeValue.replace(/\[(\d+)\]/g, (match, n, at) => {
+      frag.append(node.nodeValue.slice(last, at));
+      if (!known.has(n)) console.warn(`Citation [${n}] has no matching source`);
+      const a = document.createElement('a');
+      a.className = 'cite';
+      a.href = `${base}#s${n}`;
+      a.textContent = match;
+      frag.append(a);
+      last = at + match.length;
+    });
+    frag.append(node.nodeValue.slice(last));
+    node.replaceWith(frag);
+  });
+}
+
+/* ---------- fixed values: model inputs and base-case outputs quoted in the copy ---------- */
+export function renderStaticValues() {
+  setK('cure', Math.round(CURE * 100));
+  setK('gm', Math.round(GM * 100));
+  setK('fee', BASE.fee.toFixed(1));
+  setK('K', String(BASE.K));
+  DIM.forEach(([k, , w]) => setK('w-' + k, w));
+
+  const m = computeAll(BASE), scores = weightedScores(baseWeights()), fit = fitAverages();
+  ORDER.forEach((c, j) => {
+    setK('price-' + c, C[c].price.toFixed(1));
+    setK('cost-' + c, C[c].cost.map(v => v.toFixed(1)).join(' / '));
+    setK('pool-' + c, Math.round(m[c].pool));
+    setK('be-' + c, m[c].be.toFixed(1));
+    setK('cum-' + c, money(m[c].cum));
+    setK('score-' + c, scores.find(s => s.code === c).score.toFixed(2));
+    setK('fit-' + c, fit[j].toFixed(1));
+    setK('int-' + c, COMPETITION[c].intensity);
+  });
+  setK('be-PL-base', computeCountry(C.PL, BASE).be.toFixed(1));
+  setK('be-PL-fee2', computeCountry(C.PL, {...BASE, fee: 2}).be.toFixed(1));
+  setK('n-src', SRC.length);
+  setK('n-vlog', VLOG.length);
+  setK('n-risks', RISKS.length);
+}
