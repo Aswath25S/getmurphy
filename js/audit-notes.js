@@ -1,0 +1,40 @@
+// Reverification scope for the 31 October 2026 numerical audit. Retrieval alone
+// does not certify a source's unrelated claims or update its observation date.
+export const SOURCE_REVIEW = {
+  '1': 'Rechecked: 14 named markets, pilot collection rates of 76–81%, and published cost/recovery comparisons. Pilot figures are company claims.',
+  '5': 'Rechecked visually: KNF PDF pages 20 and 22 show PLN 237.6bn consumer loans, 5.1% stage 3 and 12.1% yearly growth, June 2026.',
+  '21': 'Rechecked: 781.8tn total × rounded 28.6% consumer share; 5.0% consumer delinquency and 3.4% real growth, March 2026. This is a secondary account of SFC data.',
+  '22': 'Not readable in this audit. The model now uses matched March book and delinquency inputs from [21], rather than the previous August signal.',
+  '32': 'Direct PDF timed out. SAR 481.1bn and 0.3% growth were corroborated by an Argaam report citing SAMA; direct primary confirmation remains outstanding.',
+  '33': 'Rechecked: 0.9% is the all-loan NPL ratio for the top ten listed banks, not a consumer-only ratio. It is explicitly treated as a proxy.',
+  '41': 'Rechecked: personal loans ₹16.5 lakh crore plus credit cards ₹3.4 lakh crore, March 2026. Their sum is ₹19.9 lakh crore = INR 19,900bn.',
+  '42': 'Not readable in this audit. The inherited 1.7% bank unsecured-retail GNPA is retained as a proxy, not an exact match to the broader personal-loan/card book.',
+  '52': 'Original page embedded its content. NBP’s 3.9473 PLN/USD for 29 October 2026 was corroborated by currency-rate reproductions; direct API access was unavailable.',
+  '53': 'Not readable or independently corroborated in this audit. COP 3,185.01/USD is retained from the original snapshot and remains an input uncertainty.',
+  '54': 'Rechecked in the cited PTI search extract: INR 94.91/USD closing rate, 19 October 2026. Other fixing times can differ.',
+  '55': 'Compared all 24 records with the table: use 2023 IMF ratios, Czechia 2022, Egypt IIF Q3 2019, and no figure for Uruguay. Ireland corrected from 25.09% (2022) to 27.43% (2023).',
+  '56': 'Compared all 24 nominal-GDP inputs with the retrieved 2026 IMF-estimate column. These are estimates, not observed 2026 household-debt balances.',
+  '57': 'Compared all 24 GDP-per-capita inputs with the retrieved 2026 IMF-estimate column. Price indices now retain full square-root precision in both stages.',
+  '58': 'Poland rechecked on CEIC’s country page: 4.5% in June 2026, now used instead of the 4.7% November 2025 snapshot. The cross-country table could not be read, so the other bank-NPL values and observation dates are retained snapshots; several are old.',
+  '59': 'Retained original Greek stage-1 NPE snapshot; not rechecked in this audit.',
+  '60': 'Retained original Turkish stage-1 NPL snapshot; not rechecked in this audit.',
+  '64': 'Rechecked in the raw OeNB table (last updated 30.10.2026): €18.824bn consumer loans in September 2026, €18.239bn in July, €17.821bn in December 2025 and €17.478bn in December 2024. The model now uses September, the latest observation; growth since December 2025 is 5.63%.',
+  '65': 'Rechecked in OeNB Financial Stability Report 51: 3.0% consolidated all-loan NPL in 2025. Replaced the unavailable press-release URL.',
+  '72': 'Rechecked: USD 1.1145 per EUR, 29 October 2026 daily midpoint. This is not the closing rate.',
+  '73': 'Rechecked: DKK 7.4755 per EUR, 16 September 2026. DKK books convert through EUR; the FX observations are from different dates.',
+  '74': 'Rechecked: DKK 122.2bn consumer lending, May 2026, as reproduced from Danmarks Nationalbank. A secondary source.',
+  '75': 'Original PDF was not readable. The inherited 2.0% consumer signal is an old rounded proxy from 2023, not a verified current rate.',
+  '76': 'Rechecked actual-observation page: €14.767bn consumer credit in August 2026. Forecast values are excluded.',
+  '77': 'Rechecked: €8.9026bn consumer credit, September 2026, the latest actual observation (August was €8.7782bn). Forecast values are excluded.',
+  '78': 'Not readable in this audit. The inherited 8.6% household NPL includes mortgages and is explicitly treated as a proxy.',
+  '79': 'Not readable in this audit. The inherited €28.0bn consumer book and March 2025 observation date are retained and flagged as old.',
+};
+export const SOURCE_REVIEW_DEFAULT = 'Historical citation; its external numerical claims were not rechecked in this arithmetic audit.';
+export const AUDIT_NOTES = [
+  'Every financial slider combination was independently recomputed with Python Decimal at 45-digit precision: 1,881 scenarios and more than 30,000 comparisons. The base screen, scorecard, fit averages and six signal thresholds were independently recomputed too.',
+  'Stage 1 estimates a household-debt proxy by multiplying an older debt/GDP ratio by a 2026 GDP estimate. It does not measure an observed current debt balance. Egypt uses a 2019 IIF ratio; Uruguay is excluded for missing data, not a proven small market.',
+  'Stage 2 and the financial model use the same full-precision currency conversions and GDP-based price rule. The price index is a fee adjustment assumption; the displayed success-fee slider is the Poland-equivalent rate before that adjustment.',
+  'Delinquency definitions and book coverage differ by country. Saudi Arabia, Austria, Denmark, Finland, Greece and India use proxy signals. Ireland’s inherited rounded signal is old. These limitations remain after arithmetic is reconciled.',
+  'Fee, flow multiplier, 79% collection rate, 70% gross margin, entry-team costs, share ramp, ability ratings and scorecard judgements are author assumptions. Recalculation does not turn them into observed Murphy economics.',
+  'The original verification log below is historical and includes superseded model values. Current source-review notes distinguish rechecked values, corroboration, retained snapshots and inaccessible sources.',
+];

@@ -1,11 +1,16 @@
-# Only the site itself is published: index.html, css/, js/.
-BUILD_SPEC.md
-README.md
-package.json
+# Build inputs are uploaded; only dist/ becomes the deployed site.
+archive/
+audit/
 reference/
-tests/
 murphy-site-starter/
+tests/
+.github/
+README.md
+BUILD_SPEC.md
+SCREENING_PAGE_SPEC.md
+playwright.config.js
+playwright-report/
+test-results/
+dist/
 .DS_Store
 **/.DS_Store
-updated_info/
-SCREENING_PAGE_SPEC.md

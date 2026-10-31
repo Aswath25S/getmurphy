@@ -1,8 +1,8 @@
 // model.js: pure functions for the market-entry model. No DOM access, so it runs in the browser and under node --test.
 import {C, ORDER, CURE, GM, FIT, DIM, BASE} from './data.js';
 
-// Year 1 is a fifth of the year-3 share, year 2 three-fifths (assumption, see Exhibit 6).
-const RAMP = [1/5, 3/5, 1];
+// Annual-average shares: Y1 is a fifth of Y3, Y2 three-fifths (author assumption).
+export const RAMP = [1/5, 3/5, 1];
 
 // One country's 3-year economics. fee and share are percentages, K is the flow multiplier.
 export function computeCountry(c, {fee, K, share}) {
@@ -11,7 +11,8 @@ export function computeCountry(c, {fee, K, share}) {
   const con = rev.map((v, y) => v * GM - c.cost[y]);
   const cum = con.reduce((a, b) => a + b, 0);
   const be = c.cost[2] / (pool * GM) * 100;                                // Y3 share needed to cover the Y3 team
-  return {pool, rev, con, cum, be};
+  const be3 = c.cost.reduce((a, b) => a + b, 0) / (pool * GM * RAMP.reduce((a, b) => a + b, 0)) * 100;
+  return {pool, rev, con, cum, be, be3};
 }
 
 export function computeAll(params) {

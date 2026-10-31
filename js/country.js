@@ -1,6 +1,8 @@
 // country.js: the country hub and the per-country case pages, assembled from every part of the framework.
-import {C, ORDER, BASE, CURE, GM, FIT, DIM, SCREEN1, SCREEN2} from './data.js';
-import {computeCountry, weightedScores, baseWeights, fitAverages, fmt, money} from './model.js';
+import {C, ORDER, BASE, CURE, GM, FIT, DIM} from './data.js';
+import {computeCountry, weightedScores, baseWeights, fitAverages, money} from './model.js';
+import {financialLedger, ledgerValue, LEDGER_NOTE} from './ledger.js';
+import {baseScreen} from './screen.js';
 import {barRows, harvey} from './charts.js';
 import {VERDICTS, MARKET, SLUG} from './content.js';
 import {$, esc, href, countryPath} from './site.js';
@@ -49,13 +51,14 @@ export function renderCountry(code, host) {
 
   const fact = (dt, [val, note]) => `<div class="fact"><dt>${dt}</dt><dd><b>${val}</b><small>${note}</small></dd></div>`;
   const pct = n => (n * 100).toFixed(1) + '%';
-  const s1 = SCREEN1.rank.indexOf(code) + 1, s2 = SCREEN2.rank.indexOf(code) + 1;
-  const screened = `<p class="note gap">In the 24-country screen it ranked ${ord(s1)} of ${SCREEN1.rank.length} in stage 1 (score ${SCREEN1.out[code].score.toFixed(2)}) and ${ord(s2)} of ${SCREEN2.rank.length} in stage 2 (score ${SCREEN2.res[code].score.toFixed(2)}), with ability to win ${SCREEN2.res[code].abil} of 8 (<a href="${href('framework/screen.html')}">Exhibits 2–3</a>).</p>`;
+  const screen = baseScreen(), stage1 = screen.stage1.ranked.find(r => r.code === code), stage2 = screen.stage2.find(r => r.code === code);
+  const s1 = stage1.rank, s2 = stage2.rank;
+  const screened = `<p class="note gap">In the 24-country screen it ranked ${ord(s1)} of ${screen.stage1.ranked.length} in stage 1 (score ${stage1.score.toFixed(2)}) and ${ord(s2)} of ${screen.stage2.length} in stage 2 (score ${stage2.score.toFixed(2)}), with ability to win ${stage2.ability} of 8 (<a href="${href('framework/screen.html')}">Exhibits 2–3</a>).</p>`;
   const market = block('Market · Exhibits 4–5', 'How much collections work there is',
     `<div class="ex"><dl class="facts">${fact('Consumer book', mk.book)}${fact('Growth', mk.growth)}${fact('Delinquency signal (used in model)', mk.signal)}`
     + `<div class="fact"><dt>Credit landscape</dt><dd><span>${mk.land}</span></dd></div></dl>`
-    + `<div class="formula"><span class="label">Fee pool, base case</span><p><span class="num">$${(x.book / 1e9).toFixed(1)}bn</span> book × <span class="num">${pct(x.stress)}</span> signal × <span class="num">${BASE.K}</span> flow × <span class="num">${Math.round(CURE * 100)}%</span> collected × <span class="num">${BASE.fee.toFixed(1)}%</span> fee × <span class="num">${x.price.toFixed(1)}</span> price index = <b class="num">${money(m.pool, 0)}</b> a year</p>`
-    + `<p class="src plain">The multiplier and fee are my assumptions; the price index is √(GDP per capita ÷ Poland's) [57], capped at 1.5; 79% is roughly the midpoint of Murphy's published 76–81% [1].</p></div>${screened}</div>`,
+    + `<div class="formula"><span class="label">Fee pool, base case</span><p><span class="num">$${(x.book / 1e9).toFixed(6)}bn</span> book × <span class="num">${pct(x.stress)}</span> signal × <span class="num">${BASE.K}</span> flow × <span class="num">${Math.round(CURE * 100)}%</span> collected × <span class="num">${BASE.fee.toFixed(1)}%</span> fee × <span class="num">${x.price.toFixed(6)}</span> price index ≈ <b class="num">${money(m.pool, 0)}</b> a year</p>`
+    + `<p class="src plain">The multiplier and fee are my assumptions; the price index is √(GDP per capita ÷ Poland's) [57], capped at 1.5; 79% is an author assumption informed by Murphy's published 76–81% pilot collection rates [1], not an observed rate for this market. Inputs shown in the formula are rounded; calculations retain full precision.</p></div>${screened}</div>`,
     ['framework/market.html', 'Compare all four markets']);
 
   const comp = block('Competition · Exhibit 6', 'Who already sells AI collections here',
@@ -69,17 +72,16 @@ export function renderCountry(code, host) {
     + `<p class="src">Markets and languages as shown on Murphy's site [1]. Assumption: the ball ratings are my judgement.</p></div>`,
     ['framework/fit.html', 'Compare fit across markets']);
 
-  const yrs = ['Y1', 'Y2', 'Y3'];
-  const row = (label, vals, total, cls = '') => `<tr${cls}><th>${label}</th>${vals.map(v => `<td class="n">${fmt(v)}</td>`).join('')}<td class="n"><b>${fmt(total)}</b></td></tr>`;
-  const sum = a => a.reduce((s, v) => s + v, 0);
+  const yrs = ['Y1', 'Y2', 'Y3'], ledger = financialLedger(m, x.cost);
+  const row = (label, vals, total, cls = '') => `<tr${cls}><th>${label}</th>${vals.map(v => `<td class="n">${ledgerValue(v)}</td>`).join('')}<td class="n"><b>${ledgerValue(total)}</b></td></tr>`;
   const fin = block('Financials · Exhibit 8', 'Three-year entry economics',
     `<div class="ex"><div class="tscroll" tabindex="0" role="region" aria-label="${x.name} 3-year economics"><table><thead><tr><th>$M, base case</th>${yrs.map(y => `<th class="n">${y}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`
-    + row('Revenue', m.rev, sum(m.rev))
-    + row(`Gross margin (${Math.round(GM * 100)}%)`, m.rev.map(r => r * GM), sum(m.rev) * GM)
-    + row('Entry team cost', x.cost.map(c => -c), -sum(x.cost))
-    + row('Contribution', m.con, m.cum, ' class="hl"')
-    + `</tbody></table></div>`
-    + `<p class="note">Break-even needs <b>${m.be.toFixed(1)}%</b> of the pool in year 3; the base case assumes ${BASE.share}%.</p>`
+    + row('Revenue', ledger.revenue, ledger.totals.revenue)
+    + row(`Gross profit (${Math.round(GM * 100)}%)`, ledger.gross, ledger.totals.gross)
+    + row('Entry team cost', ledger.cost.map(c => -c), -ledger.totals.cost)
+    + row('Contribution', ledger.contribution, ledger.totals.contribution, ' class="hl"')
+    + `</tbody></table></div><p class="note rounding-note">${LEDGER_NOTE}</p>`
+    + `<p class="note">Year-3 run-rate break-even needs <b>${m.be.toFixed(2)}%</b> share. Covering all three years’ entry costs needs a year-3 average share of <b>${m.be3.toFixed(2)}%</b> under the assumed ramp; the base case assumes ${BASE.share}%.</p>`
     + `<p class="src">Base case: ${BASE.fee.toFixed(1)}% fee, ${BASE.K}× flow multiplier, ${BASE.share}% year-3 share, entry cost ${x.cost.map(c => c.toFixed(1)).join(' / ')} ($M, Y1–Y3). All are my assumptions.</p></div>`,
     ['framework/financials.html', 'Change the assumptions in the model']);
 
@@ -92,7 +94,7 @@ export function renderCountry(code, host) {
     ['framework/scorecard.html', 'Stress-test the weights']);
 
   const nextBody = code === 'PL'
-    ? `<div class="ex-h"><span class="label">Exhibit 11</span><span class="ex-t" id="plan-t">Poland: the first 12 months</span></div>`
+    ? `<div class="ex-h"><span class="label">Exhibit 11</span><span class="ex-t" id="plan-t">Poland: preparation and the 2027 operating year</span></div>`
       + `<div class="tabs"><ul class="tlist" role="tablist" aria-labelledby="plan-t" aria-orientation="vertical" id="tlist"></ul><div class="stage"><div class="phases" id="phases"></div></div></div>`
     : `<div class="side one">${nextCard(code)}</div>`;
   const next = block('Entry plan · Exhibits 11–12', code === 'PL' ? 'Enter through a pilot, not an office' : 'Next step',

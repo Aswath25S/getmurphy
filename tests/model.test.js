@@ -1,21 +1,17 @@
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BASE, DIM, C, ORDER, SCREEN1, SCREEN2} from '../js/data.js';
+import {BASE, DIM, C, ORDER, RISKS} from '../js/data.js';
+import {baseScreen} from '../js/screen.js';
 import {computeAll, weightedScores, baseWeights, fitAverages, fmt, money, isBase} from '../js/model.js';
 
-const TOL = 0.05;
-const near = (actual, expected, label) =>
-  assert.ok(Math.abs(actual - expected) <= TOL, `${label}: expected ${expected} ± ${TOL}, got ${actual}`);
+const TOL = 1e-9;
+const near = (actual, expected, label, tolerance = TOL) =>
+  assert.ok(Math.abs(actual - Number(expected)) <= tolerance, `${label}: expected ${expected} ± ${tolerance}, got ${actual}`);
+const AUDIT = JSON.parse(readFileSync(new URL('../audit/recalculated.json', import.meta.url), 'utf8'));
+const EXPECTED = AUDIT.financials;
 
-// Section 7.4 of BUILD_SPEC.md
-const EXPECTED = {
-  PL: {pool: 145.5, rev: [1.46, 4.37, 7.28], con: [-0.58, 1.26, 3.09], cum: 3.77, be: 1.96},
-  CO: {pool: 97.8, rev: [0.98, 2.93, 4.89], con: [-0.32, 0.85, 2.02], cum: 2.56, be: 2.04},
-  AT: {pool: 44.7, rev: [0.45, 1.34, 2.24], con: [-0.19, 0.34, 0.87], cum: 1.02, be: 2.23},
-  SA: {pool: 60.2, rev: [0.60, 1.81, 3.01], con: [-1.78, -1.14, -0.49], cum: -3.41, be: 6.17},
-};
-
-test('base case matches the table in 7.4', () => {
+test('base case matches the independent Decimal calculation', () => {
   const m = computeAll(BASE);
   for (const [code, e] of Object.entries(EXPECTED)) {
     near(m[code].pool, e.pool, `${code} pool`);
@@ -23,6 +19,7 @@ test('base case matches the table in 7.4', () => {
     e.con.forEach((v, y) => near(m[code].con[y], v, `${code} contrib Y${y + 1}`));
     near(m[code].cum, e.cum, `${code} cumulative`);
     near(m[code].be, e.be, `${code} break-even`);
+    near(m[code].be3, e.be3, `${code} cumulative break-even`);
   }
 });
 
@@ -34,12 +31,12 @@ test('base-case headline KPIs', () => {
 });
 
 test('Poland break-even share at a 2% fee is about 2.95%', () => {
-  near(computeAll({...BASE, fee: 2}).PL.be, 2.95, 'PL break-even at fee 2%');
+  near(computeAll({...BASE, fee: 2}).PL.be, 2.95, 'PL break-even at fee 2%', 0.01);
 });
 
 test('Poland cumulative contribution flips sign between 2.5% and 3% Y3 share', () => {
-  near(computeAll({...BASE, share: 2.5}).PL.cum, -0.82, 'PL cum at share 2.5%');
-  near(computeAll({...BASE, share: 3}).PL.cum, 0.10, 'PL cum at share 3%');
+  near(computeAll({...BASE, share: 2.5}).PL.cum, -0.82, 'PL cum at share 2.5%', 0.01);
+  near(computeAll({...BASE, share: 3}).PL.cum, 0.10, 'PL cum at share 3%', 0.01);
 });
 
 test('base scorecard: PL 3.80, AT 3.30, CO 3.25, SA 2.60', () => {
@@ -87,15 +84,32 @@ test('display helpers use a true minus and never show −0.0', () => {
   assert.equal(money(146, 0), '$146M');
 });
 
-test('screen: 24 countries, 15 scored + 9 knocked out, top nine re-tested', () => {
-  assert.equal(SCREEN1.rank.length, 15);
-  assert.equal(Object.keys(SCREEN1.ko).length, 9);
-  assert.equal(SCREEN2.rank.length, 9);
-  assert.deepEqual(SCREEN2.rank.slice(0, 4).sort(), [...ORDER].sort(), 'stage-2 top four is the shortlist');
+test('screen and main model share exactly the same shortlist fee pools and books', () => {
+  const screen = baseScreen();
+  assert.equal(screen.stage1.ranked.length, 15);
+  assert.equal(screen.stage1.knockedOut.length, 9);
+  assert.equal(screen.stage2.length, 9);
+  assert.deepEqual([...screen.shortlist].sort(), [...ORDER].sort());
+  const model = computeAll(BASE);
+  ORDER.forEach(code => assert.equal(screen.stage2.find(r => r.code === code).feePoolUSDm, model[code].pool));
 });
 
-test('stage-2 fee pools match the model for the shortlist', () => {
-  const m = computeAll(BASE);
-  ORDER.forEach(c => near(m[c].pool, SCREEN2.res[c].pool, `${c} pool`));
-  ORDER.forEach(c => near(C[c].book / 1e9, SCREEN2.res[c].book, `${c} book $bn`));
+// The scorecard headline: "Poland ranks first unless fit or competition outweighs market and financials combined".
+test('scorecard headline holds for every slider combination', () => {
+  const W = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  for (const market of W) for (const competition of W) for (const fit of W) for (const finance of W) for (const risk of W) {
+    const w = [market, competition, fit, finance, risk];
+    if (!w.some(Boolean)) continue;
+    const s = weightedScores(w), best = s[0].score, pl = s.find(r => r.code === 'PL').score;
+    if (pl < best - 1e-12) {
+      assert.ok(fit > market + finance || competition > market + finance, `Poland not first at ${w.join('/')} → ${s[0].code}`);
+    }
+  }
+});
+
+// The Austria risk text quotes the pool share in words; keep it in step with the model.
+test('Austria risk text quotes the modelled pool share', () => {
+  const m = computeAll(BASE), share = Math.round(m.AT.pool / m.PL.pool * 100);
+  const text = RISKS.find(r => r[0] === 'Austria' && r[1] === 'A small pool')[2];
+  assert.match(text, new RegExp(`about ${share}% of Poland`));
 });

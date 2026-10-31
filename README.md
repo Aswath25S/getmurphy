@@ -1,93 +1,85 @@
 # Murphy's Next Market
 
-A one-page, consulting-style market-entry case study that answers one question: **which market should Murphy AI enter next, and how?**
+An independent market-entry case study for a Murphy Founder's Associate application. It screens 24 countries, compares four in depth, and presents a financial model, adjustable scorecard, entry plan and 83 numbered sources. The base recommendation is Poland first, Colombia light, Austria as an add-on, and Saudi Arabia on hold.
 
-It was written as a work sample for a Founder's Associate application at Murphy (getmurphy.ai), and is aimed at Murphy's founders. It screens 24 countries down to a shortlist of four, then compares those four in depth. The answer comes first (Poland: build; Colombia: light; Austria: add-on from Germany; Saudi Arabia: wait). After that come ten numbered exhibits, a transparent financial model you can adjust, a scorecard whose weights you can change, and a verification log with 83 numbered sources. The overview page gives the distilled answer. Each step of the framework has its own page, and each candidate country has its own case page.
+This is not affiliated with or endorsed by Murphy. Research was checked on 30–31 October 2026. Sourced facts, assumptions and author judgements are distinguished in the case. The historical verification log records that research snapshot; code changes do not imply the external sources have been reverified.
 
-> **Disclaimer.** This is an independent case study. It is not affiliated with or endorsed by Murphy. Every figure is either cited to a numbered source or labelled as an assumption or the author's judgement. Market data was checked against sources on 30–31 October 2026.
+## Run locally
 
-## Run it
-
-The site is plain HTML, CSS and vanilla JavaScript ES modules, with no framework and no build step. ES modules don't load over `file://`, so serve the folder:
-
-- **VS Code:** install the **Live Server** extension, right-click `index.html`, then **Open with Live Server**.
-- **Or from a terminal:** `python3 -m http.server` in this folder, then open http://localhost:8000.
-
-## Test it
+Use Node.js 22.13+ or 24+ (CI uses Node 24). The independent numerical audit also requires Python 3.11+ (CI uses Python 3.12).
 
 ```sh
-node --test
+npm ci
+npm run dev
 ```
 
-This runs `tests/model.test.js` and `tests/screen.test.js` (Node 18+). It checks the model against the base case in section 7.4 of `BUILD_SPEC.md`: every fee pool, revenue, contribution, cumulative and break-even value (to ±0.05), the scorecard (3.80 / 3.30 / 3.25 / 2.60), the fit averages, the sensitivity cases (2% fee, 2.5% and 3% share, competition-only and fit-only weights), the screen data (24 countries, top nine, shortlist pools match the model) and the display rules (true minus sign, no `−0.0`).
+Open http://127.0.0.1:8000. `dev` first builds the complete site into `dist/`, then serves it. After editing source files, stop the server and rerun `npm run dev`. To serve an existing build, use `npm run preview`. Set `PORT` to use another port.
 
-## Change the assumptions
+The runtime is vanilla HTML, CSS and JavaScript. Development dependencies generate complete base-case HTML and run tests; no framework or server is needed in production. Serve `dist/`, rather than the repository root. Navigation, citations, country cases and base-case exhibits remain readable with JavaScript disabled. Interactive controls require JavaScript.
 
-All inputs live in **`js/data.js`**, including the 24-country screen (`SCREEN1`, `SCREEN2`, and `SCREEN_DETAIL`/`SENSITIVITY` for the full screen page): country books, FX rates, delinquency signals, price indices, entry costs, cure rate, gross margin, slider defaults, fit ratings, risks, scorecard scores and weights, plan phases, the verification log and the sources. Edit a value and reload. The headline numbers, charts, tables, footnotes and country pages all recompute from `js/model.js`. Shared wording such as verdicts, market rows and competition cards is in `js/content.js`. The two screen tables on `framework/screen.html` are static HTML copied from the reference; if you change `SCREEN1`/`SCREEN2`, update those tables too.
+## Check changes
 
-`js/data.js` is a copy of `reference/data.js`, and each value was checked against its source. If you change a fact, re-check the source and update `VLOG` so the verification log stays accurate.
-
-## Pages
-
-| Page | What's on it |
-|---|---|
-| `index.html` | Overview: the answer, headline numbers, the four verdicts and one insight card per framework step |
-| `framework/approach.html` | SCQA framing and the market-entry framework (Exhibit 1) |
-| `framework/screen.html` | Summary of the 24-country screen: the funnel and the stage-2 table (Exhibits 2–3) |
-| `framework/screening.html` | The full country screen (Exhibits S1–S9): long list, knock-outs, sortable stage-1 table, a country-by-country calculation, stage 2 with a slope chart, a live stress test and the screen's own method notes, log and sources |
-| `framework/market.html` | Consumer credit and delinquency (Exhibit 4), fee pools (Exhibit 5) |
-| `framework/competition.html` | Competitive landscape (Exhibit 6) |
-| `framework/fit.html` | Right to win, Harvey balls (Exhibit 7) |
-| `framework/financials.html` | Interactive 3-year model (Exhibit 8) |
-| `framework/risks.html` | Risk register (Exhibit 9) |
-| `framework/scorecard.html` | Weighted scorecard with adjustable weights (Exhibit 10) |
-| `framework/plan.html` | 12-month Poland plan, other markets, triggers (Exhibits 11–12) |
-| `framework/sources.html` | Method, verification log and the 83 sources |
-| `countries/index.html` | Hub of the four country cases |
-| `countries/{poland,colombia,austria,saudi-arabia}.html` | One market's slice of every framework step, plus where it ranked in the screen |
-
-## Project layout
-
-```
-index.html, framework/*.html, countries/*.html
-                      page shells: static copy and empty containers; <body data-page> picks what main.js renders
-css/styles.css        design tokens, layout, components (light-only on purpose)
-js/data.js            all inputs, citations, sources and the verification log (copy of reference/data.js)
-js/content.js         copy shared by framework and country pages: verdicts, market rows, competition, next steps, triggers
-js/model.js           pure functions: fee pool, revenue, contribution, break-even, scores, number formatting
-js/charts.js          comparison-row bar renderer, Harvey-ball SVG, tooltip
-js/site.js            header, footer, pager, citation links, fixed model values
-js/sections.js        exhibit renderers (tables, charts, live model, scorecard, plan tabs, method)
-js/country.js         country hub and country case pages
-js/screen.js          pure functions for the screen: knock-outs, stage-1 and stage-2 scores, break points
-js/screening-main.js  wires the screen into framework/screening.html (loaded only on that page)
-js/main.js            entry point for every page
-tests/model.test.js   node:test unit tests for model.js
-tests/screen.test.js  node:test unit tests for screen.js (SCREENING_PAGE_SPEC.md, section 3.3)
-reference/            the finished, fact-checked single-page reference
-BUILD_SPEC.md         the build specification
-SCREENING_PAGE_SPEC.md  the specification for the full country screen page
+```sh
+npm run audit
+npm test
+npm run build
+npm run test:static
+npx playwright install chromium
+npm run test:browser
 ```
 
-Citations are written as plain `[n]` in the copy. They are turned into links to `framework/sources.html#sn` when the page loads.
+Once Chromium is installed, `npm run check` runs the independent audit, unit tests, build, static checks and browser tests in order. Browser tests start and stop their own server on port 4173 and never reuse another preview server. This keeps tests pointed at `dist/` even when a separate server serves source templates on port 8000.
+
+Unit tests cover published base-case results, shared model/screen precision, calculated break points, all 784 primary screen-slider combinations, URL validation and CSV reconciliation. Static checks cover all 17 pages, navigation, citation anchors, IDs and excluded publication files. Browser checks cover every page at 360, 400, 768, 1280 and 1600px, content without JavaScript, scenarios, exports, reset buttons, sorting, drill-downs, keyboard interactions and print visibility. Optional font requests are blocked during browser tests to exercise the fallback font.
+
+GitHub Actions runs the same checks on pushes and pull requests. Failed browser runs upload traces in `test-results/`.
+
+## Authoritative source files
+
+| Location | Responsibility |
+| --- | --- |
+| `index.html`, `framework/*.html`, `countries/*.html` | Page templates and narrative copy |
+| `js/data.js` | Sourced inputs, FX snapshot, source metadata, entry-cost assumptions, ratings, plan and historical verification log |
+| `js/model.js` | Financial calculations, scorecard and formatting |
+| `js/screen.js` | Knock-outs, rankings and calculated signal thresholds |
+| `js/screen-sections.js` | Shared summary/full screening exhibits |
+| `js/content.js` | Shared verdicts, market commentary, competitors and triggers |
+| `js/sections.js`, `js/country.js`, `js/screening-main.js` | Page rendering and interactive exhibits |
+| `js/site.js`, `js/charts.js`, `js/main.js` | Navigation, citations, accessible charts and initialization |
+| `js/scenario.js`, `js/export.js` | Validated URL scenarios and financial CSV export |
+| `css/styles.css` | Design tokens, responsive layouts and print styles |
+| `scripts/` | Static generation, preview and publication checks |
+| `tests/` | Unit and browser regression tests |
+| `SCREENING_PAGE_SPEC.md` | Current screening data and behavior contract |
+| `archive/` | Historical build specification, reference page and starter; excluded from publication |
+| `dist/` | Generated production site; ignored by Git |
+
+The build renders the same page modules used in the browser. Each page renders in an isolated DOM, then its HTML is saved to `dist/`; the browser wires up live interactions after loading. Generated files should never be edited.
+
+## Change inputs
+
+Edit `SCREEN_DETAIL` in `js/data.js`. Each record contains stage-1 household debt/GDP/NPL and ability inputs; the nine researched stage-2 markets also carry a local-currency consumer book, currency code, signal and citation metadata. USD books and price indices are derived at full precision. Shortlist-country financial inputs (`C`) derive from those exact stage-2 records; their USD books use the sourced local amounts and `FX` conversion expressions. Entry-team costs, cure rate, margin, scenario defaults, fit ratings and scorecard judgements are also in that file.
+
+Rankings, fee pools and sensitivity thresholds are calculated, never manually maintained. Both screen tables and country rank summaries use the same results. Preserve calculation precision in inputs; round only for display. Recheck sources when changing factual inputs, and record new research separately from the historical verification snapshot. Re-run `npm run audit` and rebuild after any change.
+
+## Share or export a scenario
+
+Financial, scorecard and screen controls write validated, page-specific parameters into the current URL. Copying the browser URL or using **Copy scenario link** restores the settings when opened or reloaded. A manual copy field appears if clipboard access is unavailable. **Reset** removes that page's scenario parameters while retaining unrelated parameters and anchors.
+
+For example: `/framework/financials.html?fin.fee=2&fin.share=2.5`. Financial parameters are percentages except `K`, the flow multiplier. Screen controls use `screen.wA`, `screen.minDebt`, `screen.minNPL`, and country override keys (`AT`, `IE`, `DK`, `FI`). Screen signal parameters are percentages; the internal model uses fractions. Scorecard parameters use `score.market`, `score.competition`, `score.fit`, `score.finance`, and `score.risk`.
+
+**Download model CSV** exports all countries and years with the selected assumptions, revenue, costs, contribution and break-even shares. Use the browser's Print / Save as PDF to share the current page; controls and navigation are omitted and every plan phase is included.
 
 ## Deploy
 
-### Vercel (primary)
+Vercel uses `npm ci`, runs `npm run build`, and publishes only `dist/`, as configured in `vercel.json`. Import this repository with Framework Preset **Other**. `.vercelignore` excludes historical material, documentation and tests from the upload, while preserving the build scripts and package lockfile. No deployment was performed as part of these local changes.
 
-The project is set up for Vercel with no build step:
+For Netlify or other static hosting, run `npm ci && npm run build` and publish `dist/`. GitHub Pages must publish that generated directory through an Actions workflow or artifact; publishing the repository root would expose source and historical files and omit pre-rendering.
 
-- `vercel.json` turns off framework detection and the install and build steps, serves the folder root as-is, enables clean URLs and adds basic security headers.
-- `.vercelignore` limits the upload to the site itself (`index.html`, `framework/`, `countries/`, `css/`, `js/`). The spec, reference page, tests and README stay private.
+## Numerical audit (31 October 2026)
 
-To deploy, use either route:
+The current audit is documented in [audit/NUMERICAL_AUDIT.md](audit/NUMERICAL_AUDIT.md). `npm run audit` independently recalculates the financial model with Python Decimal at 45-digit precision and compares 30,000+ results across every one of the 1,881 financial slider combinations. It also independently checks the full base screen, fit averages, scorecard and six entry thresholds. Audited raw inputs and results are retained in `audit/inputs.json` and `audit/recalculated.json`.
 
-- **From Git:** push the folder to a GitHub repo, then on vercel.com go to Add New → Project and import it. Leave Framework Preset as **Other**, with no build command and the root directory as `./`. Every push to `main` redeploys.
-- **From the CLI:** `npm i -g vercel`, then run `vercel` in this folder for a preview and `vercel --prod` for production.
+Core corrections include full-precision price indices, explicit local-currency conversion for all nine stage-2 books, Ireland’s 2023 household ratio, the retrieved 2026 GDP estimates, Austria’s verified July book, and matched March book/delinquency data for Colombia. Source-review notes distinguish observed values from inaccessible or retained snapshots; the arithmetic audit does not certify all 83 external sources. In particular, the inherited COP conversion, several NPL signals and older inputs still need direct source confirmation.
 
-After the first deploy, open `https://<your-domain>/BUILD_SPEC.md` to confirm it returns 404, which means the ignore list worked. Once you know the final URL, you can add `og:url` and an `og:image` to `index.html` for richer link previews.
-
-### Other static hosts
-
-- **GitHub Pages:** push to a repo, then go to Settings → Pages → Deploy from a branch → `main` / root. This publishes every file in the repo.
-- **Netlify:** drag the folder onto https://app.netlify.com/drop.
+Country P&L tables use an integer ledger in $000 (displayed as $M to three decimals). Revenue rounds first; gross profit rounds after applying the assumed margin; contribution subtracts displayed costs; totals sum displayed years. This makes displayed rows and columns reconcile. Headlines, charts, break-even calculations and CSV use full precision, so small rounding differences from the ledger are explicitly disclosed. Year-3 run-rate break-even and cumulative three-year break-even are separate outputs. Share assumptions are annual averages, and positive contribution is not described as cash-flow payback.

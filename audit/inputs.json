@@ -1,0 +1,1009 @@
+{
+  "fx": {
+    "PLN": 3.9473,
+    "COP": 3185.01,
+    "SAR": 3.75,
+    "EUR": 1.1145,
+    "DKK": 7.4755,
+    "INR": 94.91
+  },
+  "base": {
+    "fee": 3,
+    "K": 2,
+    "share": 5
+  },
+  "cure": 0.79,
+  "margin": 0.7,
+  "order": [
+    "PL",
+    "CO",
+    "AT",
+    "SA"
+  ],
+  "costs": {
+    "PL": [
+      1.6,
+      1.8,
+      2
+    ],
+    "CO": [
+      1,
+      1.2,
+      1.4
+    ],
+    "AT": [
+      0.5,
+      0.6,
+      0.7
+    ],
+    "SA": [
+      2.2,
+      2.4,
+      2.6
+    ]
+  },
+  "fit": [
+    [
+      "Language ready",
+      [
+        2,
+        4,
+        4,
+        4
+      ],
+      [
+        "Polish not shown on Murphy's site",
+        "Spanish live in Latin America",
+        "German live (Germany)",
+        "Arabic live (UAE)"
+      ]
+    ],
+    [
+      "Rulebook reuse",
+      [
+        4,
+        2,
+        4,
+        2
+      ],
+      [
+        "EU rules already handled",
+        "New: Ley 2300",
+        "EU rules + Inkasso-VO fee caps",
+        "New: SAMA 2025 rules"
+      ]
+    ],
+    [
+      "Warm client paths",
+      [
+        4,
+        3,
+        3,
+        1
+      ],
+      [
+        "Santander Consumer, Revolut (live)",
+        "BBVA; Revolut from 2027",
+        "Santander Consumer Austria",
+        "None confirmed"
+      ]
+    ],
+    [
+      "Nearby live market",
+      [
+        4,
+        4,
+        4,
+        4
+      ],
+      [
+        "Germany live",
+        "Mexico, Brazil, Chile live",
+        "Germany and Italy live",
+        "UAE live"
+      ]
+    ],
+    [
+      "Low adaptation cost",
+      [
+        3,
+        4,
+        4,
+        2
+      ],
+      [
+        "Voice tuning only",
+        "Contact rules only",
+        "Reuse the German agent",
+        "Call caps, Saudized staff"
+      ]
+    ]
+  ],
+  "dimensions": [
+    [
+      "market",
+      "Market",
+      30,
+      [
+        4,
+        3,
+        2,
+        2
+      ]
+    ],
+    [
+      "competition",
+      "Competition",
+      20,
+      [
+        3,
+        3,
+        3,
+        4
+      ]
+    ],
+    [
+      "fit",
+      "Company fit",
+      25,
+      [
+        4,
+        4,
+        5,
+        3
+      ]
+    ],
+    [
+      "finance",
+      "Financials",
+      15,
+      [
+        4,
+        3,
+        3,
+        1
+      ]
+    ],
+    [
+      "risk",
+      "Risk (5 = safest)",
+      10,
+      [
+        4,
+        3,
+        4,
+        3
+      ]
+    ]
+  ],
+  "records": [
+    {
+      "code": "PL",
+      "name": "Poland",
+      "hhDebtPctGDP": 23.64,
+      "gdpUSDm": 1133088,
+      "gdpPerCapitaUSD": 31186,
+      "bankNPL": 4.5,
+      "nplDate": "Jun 2026",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank Polska [10]; Revolut lends [12]"
+        ],
+        "neighbour": [
+          2,
+          "Germany"
+        ]
+      },
+      "stage2": {
+        "signal": 0.051,
+        "signalLabel": "5.1% consumer stage 3 (KNF, Jun 2026)",
+        "proxy": false,
+        "bookSource": "[5]",
+        "signalSource": "[5]",
+        "bookLabel": "PLN 237.6bn · bank consumer loans, Jun 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 237.6,
+        "bookCurrency": "PLN"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "RO",
+      "name": "Romania",
+      "hhDebtPctGDP": 10.83,
+      "gdpUSDm": 470091,
+      "gdpPerCapitaUSD": 24742,
+      "bankNPL": 2.7,
+      "nplDate": "Nov 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          1,
+          "Revolut lends [61]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia",
+      "hhDebtPctGDP": 32.61,
+      "gdpUSDm": 427953,
+      "gdpPerCapitaUSD": 39614,
+      "bankNPL": 1.6,
+      "nplDate": "Nov 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          2,
+          "Germany"
+        ]
+      },
+      "hhDebtDate": "2022",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "GR",
+      "name": "Greece",
+      "hhDebtPctGDP": 41.79,
+      "gdpUSDm": 304627,
+      "gdpPerCapitaUSD": 29413,
+      "bankNPL": 3.4,
+      "nplDate": "Q1 2026 (NPE, Naftemporiki)",
+      "nplSource": "[59]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Finance Greece [63]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "stage2": {
+        "signal": 0.086,
+        "signalLabel": "8.6% household NPL (BoG, H1 2026)",
+        "proxy": true,
+        "bookSource": "[77]",
+        "signalSource": "[78]",
+        "bookLabel": "€8.9026bn · consumer credit, Sep 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 8.9026,
+        "bookCurrency": "EUR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "AT",
+      "name": "Austria",
+      "hhDebtPctGDP": 44.35,
+      "gdpUSDm": 616896,
+      "gdpPerCapitaUSD": 67020,
+      "bankNPL": 3,
+      "nplDate": "Jun 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "German (live in Germany)"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank Austria [66]"
+        ],
+        "neighbour": [
+          2,
+          "Germany, Italy"
+        ]
+      },
+      "stage2": {
+        "signal": 0.03,
+        "signalLabel": "3.0% all-loan NPL (proxy)",
+        "proxy": true,
+        "bookSource": "[64]",
+        "signalSource": "[65]",
+        "bookLabel": "€18.824bn · bank consumer loans, Sep 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 18.824,
+        "bookCurrency": "EUR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "hhDebtPctGDP": 58.55,
+      "gdpUSDm": 772699,
+      "gdpPerCapitaUSD": 64773,
+      "bankNPL": 0.2,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "French and Dutch"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank Belgium"
+        ],
+        "neighbour": [
+          2,
+          "France, Germany, Netherlands [1]"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "IE",
+      "name": "Ireland",
+      "hhDebtPctGDP": 27.43,
+      "gdpUSDm": 709972,
+      "gdpPerCapitaUSD": 127837,
+      "bankNPL": 1,
+      "nplDate": "Mar 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "English (live in UK, US, Australia)"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          1,
+          "Revolut lends [61]"
+        ],
+        "neighbour": [
+          2,
+          "UK (Northern Ireland)"
+        ]
+      },
+      "stage2": {
+        "signal": 0.02,
+        "signalLabel": "2.0% bank consumer NPL (CBI, Sep 2023)",
+        "proxy": true,
+        "bookSource": "[76]",
+        "signalSource": "[75]",
+        "bookLabel": "€14.767bn · consumer credit, Aug 2026",
+        "oldBook": false,
+        "oldSignal": true,
+        "bookLocalBn": 14.767,
+        "bookCurrency": "EUR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "hhDebtPctGDP": 83.43,
+      "gdpUSDm": 745081,
+      "gdpPerCapitaUSD": 69244,
+      "bankNPL": 0.4,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank Sweden [62]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "NO",
+      "name": "Norway",
+      "hhDebtPctGDP": 86.47,
+      "gdpUSDm": 651712,
+      "gdpPerCapitaUSD": 115188,
+      "bankNPL": 0.4,
+      "nplDate": "2022",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          1,
+          "EEA / aligned"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank AS [62]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "DK",
+      "name": "Denmark",
+      "hhDebtPctGDP": 88.36,
+      "gdpUSDm": 499354,
+      "gdpPerCapitaUSD": 82713,
+      "bankNPL": 1.6,
+      "nplDate": "Jun 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Bank Denmark (branch) [62]"
+        ],
+        "neighbour": [
+          2,
+          "Germany"
+        ]
+      },
+      "stage2": {
+        "signal": 0.016,
+        "signalLabel": "1.6% all-loan NPL (proxy)",
+        "proxy": true,
+        "bookSource": "[74]",
+        "signalSource": "[58]",
+        "bookLabel": "DKK 122.2bn · consumer lending, May 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 122.2,
+        "bookCurrency": "DKK"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "FI",
+      "name": "Finland",
+      "hhDebtPctGDP": 64.1,
+      "gdpUSDm": 338564,
+      "gdpPerCapitaUSD": 60156,
+      "bankNPL": 1.4,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          2,
+          "Santander Consumer Finance Finland [62]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "stage2": {
+        "signal": 0.014,
+        "signalLabel": "1.4% all-loan NPL (proxy)",
+        "proxy": true,
+        "bookSource": "[79]",
+        "signalSource": "[58]",
+        "bookLabel": "€28.0bn · consumer credit, all lenders, Mar 2025",
+        "oldBook": true,
+        "oldSignal": false,
+        "bookLocalBn": 28,
+        "bookCurrency": "EUR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "hhDebtPctGDP": 126.45,
+      "gdpUSDm": 1135739,
+      "gdpPerCapitaUSD": 124478,
+      "bankNPL": 0.8,
+      "nplDate": "2023",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "German, French, Italian"
+        ],
+        "rules": [
+          1,
+          "EEA / aligned"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          2,
+          "Germany, France, Italy"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "HU",
+      "name": "Hungary",
+      "hhDebtPctGDP": 16.83,
+      "gdpUSDm": 265911,
+      "gdpPerCapitaUSD": 27884,
+      "bankNPL": 1.6,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          2,
+          "EU rules"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "CO",
+      "name": "Colombia",
+      "hhDebtPctGDP": 27.15,
+      "gdpUSDm": 572735,
+      "gdpPerCapitaUSD": 10726,
+      "bankNPL": 4,
+      "nplDate": "Nov 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Spanish (live in Latin America)"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          2,
+          "BBVA Colombia [31]"
+        ],
+        "neighbour": [
+          2,
+          "Brazil"
+        ]
+      },
+      "stage2": {
+        "signal": 0.05,
+        "signalLabel": "5.0% consumer past due >30 days (SFC via Ciclo de Riesgo, Mar 2026)",
+        "proxy": false,
+        "bookSource": "[21]",
+        "signalSource": "[21]",
+        "bookLabel": "COP 223.6tn · consumer loans, Mar 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 223594.8,
+        "bookCurrency": "COP"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "PE",
+      "name": "Peru",
+      "hhDebtPctGDP": 16.98,
+      "gdpUSDm": 399593,
+      "gdpPerCapitaUSD": 11498,
+      "bankNPL": 2.9,
+      "nplDate": "Dec 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Spanish (live in Latin America)"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          2,
+          "BBVA Perú [81]"
+        ],
+        "neighbour": [
+          2,
+          "Brazil, Chile"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "UY",
+      "name": "Uruguay",
+      "hhDebtPctGDP": null,
+      "gdpUSDm": 96092,
+      "gdpPerCapitaUSD": 27339,
+      "bankNPL": null,
+      "nplDate": "n/a",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Spanish"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          2,
+          "Brazil, Argentina"
+        ]
+      },
+      "hhDebtDate": "Unavailable",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "hhDebtPctGDP": 102.21,
+      "gdpUSDm": 2490256,
+      "gdpPerCapitaUSD": 60105,
+      "bankNPL": 0.7,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "English and French"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          2,
+          "US"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia",
+      "hhDebtPctGDP": 32.68,
+      "gdpUSDm": 1343346,
+      "gdpPerCapitaUSD": 36577,
+      "bankNPL": 1.1,
+      "nplDate": "Sep 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Arabic (live in UAE)"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          2,
+          "UAE"
+        ]
+      },
+      "stage2": {
+        "signal": 0.009,
+        "signalLabel": "0.9% NPL, 10 largest banks (A&M)",
+        "proxy": true,
+        "bookSource": "[32]",
+        "signalSource": "[33]",
+        "bookLabel": "SAR 481.1bn · bank consumer loans, Q1 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 481.1,
+        "bookCurrency": "SAR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "TR",
+      "name": "Turkey",
+      "hhDebtPctGDP": 10.91,
+      "gdpUSDm": 1817987,
+      "gdpPerCapitaUSD": 21079,
+      "bankNPL": 2.7,
+      "nplDate": "May 2026 (BBVA Research)",
+      "nplSource": "[60]",
+      "ability": {
+        "language": [
+          0,
+          "Not a language Murphy displays"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          2,
+          "Garanti BBVA [82]"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "EG",
+      "name": "Egypt",
+      "hhDebtPctGDP": 7.3,
+      "gdpUSDm": 442886,
+      "gdpPerCapitaUSD": 4024,
+      "bankNPL": 2.1,
+      "nplDate": "Jun 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Arabic"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "Q3 2019 (IIF)",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "MA",
+      "name": "Morocco",
+      "hhDebtPctGDP": 26.45,
+      "gdpUSDm": 195632,
+      "gdpPerCapitaUSD": 5141,
+      "bankNPL": 8,
+      "nplDate": "Dec 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "Arabic and French"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "hhDebtPctGDP": 33.92,
+      "gdpUSDm": 489083,
+      "gdpPerCapitaUSD": 7659,
+      "bankNPL": 4.8,
+      "nplDate": "Nov 2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "English"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "hhDebtPctGDP": 39.16,
+      "gdpUSDm": 4060207,
+      "gdpPerCapitaUSD": 2749,
+      "bankNPL": 2.2,
+      "nplDate": "2025",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          1,
+          "Hindi listed; many other languages needed"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "stage2": {
+        "signal": 0.017,
+        "signalLabel": "1.7% retail GNPA (RBI FSR)",
+        "proxy": true,
+        "bookSource": "[41]",
+        "signalSource": "[42]",
+        "bookLabel": "₹19.9 lakh cr · personal loans and cards, Mar 2026",
+        "oldBook": false,
+        "oldSignal": false,
+        "bookLocalBn": 19900,
+        "bookCurrency": "INR"
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "hhDebtPctGDP": 91.61,
+      "gdpUSDm": 273395,
+      "gdpPerCapitaUSD": 51043,
+      "bankNPL": 0.5,
+      "nplDate": "Dec 2017",
+      "nplSource": "[58]",
+      "ability": {
+        "language": [
+          2,
+          "English"
+        ],
+        "rules": [
+          0,
+          "New rulebook"
+        ],
+        "client": [
+          0,
+          "None found"
+        ],
+        "neighbour": [
+          0,
+          "None"
+        ]
+      },
+      "hhDebtDate": "2023",
+      "hhDebtSource": "[55]"
+    }
+  ]
+}

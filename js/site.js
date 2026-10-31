@@ -1,6 +1,7 @@
 // site.js: shared page chrome (header, footer, pager), helpers, and the fixed model values quoted in the copy.
-import {C, ORDER, BASE, CURE, GM, DIM, VLOG, SRC, RISKS, SCREEN1, SCREEN2} from './data.js';
+import {C, ORDER, BASE, CURE, GM, DIM, VLOG, SRC, RISKS} from './data.js';
 import {computeAll, computeCountry, weightedScores, baseWeights, fitAverages, money} from './model.js';
+import {baseScreen, stage2Pool as screenPool} from './screen.js';
 import {SLUG, COMPETITION} from './content.js';
 
 export const $ = id => document.getElementById(id);
@@ -40,7 +41,7 @@ export function renderChrome() {
     + `<a class="cta" href="${href('framework/financials.html')}"><span class="cta-l">Explore the model</span><span class="cta-s">Model</span></a>`
     + `</div></div>`
     + `<nav class="links g" aria-label="Pages"><ol class="in nav-ol">`
-    + link('home', 'Overview', ROOT || './')
+    + link('home', 'Overview', '')
     + framework.map(p => link(p.id, p.nav, p.path)).join('')
     + `<li class="sep" aria-hidden="true"></li>`
     + link('countries', 'Countries', 'countries/index.html')
@@ -109,7 +110,7 @@ export function renderStaticValues() {
 
   const m = computeAll(BASE), scores = weightedScores(baseWeights()), fit = fitAverages();
   ORDER.forEach((c, j) => {
-    setK('price-' + c, C[c].price.toFixed(1));
+    setK('price-' + c, C[c].price.toFixed(6));
     setK('cost-' + c, C[c].cost.map(v => v.toFixed(1)).join(' / '));
     setK('pool-' + c, Math.round(m[c].pool));
     setK('be-' + c, m[c].be.toFixed(1));
@@ -118,12 +119,23 @@ export function renderStaticValues() {
     setK('fit-' + c, fit[j].toFixed(1));
     setK('int-' + c, COMPETITION[c].intensity);
   });
-  setK('be-PL-base', computeCountry(C.PL, BASE).be.toFixed(1));
-  setK('be-PL-fee2', computeCountry(C.PL, {...BASE, fee: 2}).be.toFixed(1));
+  setK('be-PL-base', computeCountry(C.PL, BASE).be.toFixed(2));
+  setK('be-PL-fee2', computeCountry(C.PL, {...BASE, fee: 2}).be.toFixed(2));
+  setK('pool-ratio-PL-CO', (m.PL.pool / m.CO.pool).toFixed(2));
+  setK('pool-ratio-PL-AT', (m.PL.pool / m.AT.pool).toFixed(2));
+  setK('pool-share-AT-PL', Math.round(m.AT.pool / m.PL.pool * 100));
+  setK('cum-ratio-PL-CO', (m.PL.cum / m.CO.cum).toFixed(2));
+  const coStress = computeCountry({...C.CO, stress: 0.06}, BASE);
+  setK('co-stress-base', (C.CO.stress * 100).toFixed(1));
+  setK('co-stress-growth', ((coStress.pool / m.CO.pool - 1) * 100).toFixed(1));
+  setK('co-stress-pool', coStress.pool.toFixed(1));
+  setK('co-stress-pl-share', (coStress.pool / m.PL.pool * 100).toFixed(1));
+  setK('pool-IN', screenPool('IN').toFixed(0));
   setK('n-src', SRC.length);
   setK('n-vlog', VLOG.length);
   setK('n-risks', RISKS.length);
-  setK('n-screen', SCREEN1.rank.length + Object.keys(SCREEN1.ko).length);
-  setK('n-stage1', SCREEN1.rank.length);
-  setK('n-stage2', SCREEN2.rank.length);
+  const screen = baseScreen();
+  setK('n-screen', screen.stage1.survivors.length + screen.stage1.knockedOut.length);
+  setK('n-stage1', screen.stage1.survivors.length);
+  setK('n-stage2', screen.stage2.length);
 }

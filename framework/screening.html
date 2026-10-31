@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
-<script type="module" src="../js/main.js" blocking="render"></script>
+<script type="module" src="../js/main.js"></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="screening" data-root="../">
@@ -24,6 +24,7 @@
 
 
 <main id="main">
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
 <nav class="subnav g" aria-label="On this page"><ol class="in">
   <li><a href="#overview">Overview</a></li><li><a href="#longlist">Long list</a></li><li><a href="#knockouts">Knock-outs</a></li><li><a href="#stage1">Stage 1</a></li><li><a href="#stage2">Stage 2</a></li><li><a href="#stress">Stress test</a></li><li><a href="#method">Method</a></li>
   <li class="sep" aria-hidden="true"></li><li><a class="back" href="../">Back to the case ↗</a></li>
@@ -45,7 +46,7 @@
       <div class="ex-h"><span class="label">Exhibit S1</span><span class="ex-t">The funnel: from 24 countries to 4</span></div>
       <div class="flow f4" id="funnel"></div>
     </figure>
-    <div class="callout"><strong>The stage-1 rank is not the final rank.</strong> Denmark and Ireland rank third and fourth on household debt, which is mostly mortgages (Danish housing debt DKK 2,076bn [83] against DKK 122bn of consumer credit [74]). On consumer credit alone they finish seventh and fifth.</div>
+    <div class="callout"><strong>The stage-1 rank is not the final rank.</strong> Denmark and Ireland rank third and fourth in stage 1, which is mostly mortgages (Danish housing debt DKK 2,076bn [83] against DKK 122bn of consumer credit [74]). On consumer credit alone they finish seventh and fifth.</div>
   </div>
 </section>
 
@@ -70,7 +71,7 @@
     <figure class="stack">
       <div class="ex-h"><span class="label">Exhibit S3</span><span class="ex-t">The three knock-outs, applied in order, and the countries they removed</span></div>
       <div class="kos" id="koCards"></div>
-      <p class="src plain">Assumption: the thresholds are mine. Household debt is IMF data [55][56]. NPL ratios and dates are from CEIC's cross-country table [58]; data points from 2023 or earlier (Norway 2022, New Zealand 2017, Switzerland 2023) are flagged as old.</p>
+      <p class="src plain">Assumption: the thresholds are mine. The debt proxy uses IMF ratios (mostly 2023; Czechia 2022) and 2026 GDP estimates; Egypt instead uses an IIF Q3 2019 ratio [55][56]. Uruguay has no ratio and fails for missing data. NPL ratios and dates are from CEIC's cross-country table [58]; data points from 2023 or earlier (Norway 2022, New Zealand 2017, Switzerland 2023) are flagged as old.</p>
     </figure>
   </div>
 </section>
@@ -88,7 +89,7 @@
         <div class="ex-h"><span class="label">Exhibit S4</span><span class="ex-t">Stage 1 for all 24 countries. Select a column to sort, or a country to see its calculation.</span></div>
         <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit S4 stage-1 table"><table class="wide s1table" id="s1Table"><thead></thead><tbody></tbody></table></div>
         <div class="hlg" id="hvLegend"></div>
-        <p class="src">Household debt = % of GDP [55] × GDP [56]. Bank NPL from CEIC [58], except Greece (NPE ratio) [59] and Turkey [60]. Price index from GDP per capita [57]. Score = ½ × attractiveness + ½ × ability ÷ 8. "After stage 2" is the result in Exhibit S6. <strong>Assumptions</strong> (mine): the thresholds, the 50/50 split and the ability points.</p>
+        <p class="src">Estimated household-debt proxy = older debt/GDP ratio [55] × 2026 GDP estimate [56]; these dates do not match. Bank NPL from CEIC [58], except Greece (NPE ratio) [59] and Turkey [60]. Price index from GDP per capita [57]. Score = ½ × attractiveness + ½ × ability ÷ 8. "After stage 2" is the result in Exhibit S6. <strong>Assumptions</strong> (mine): the thresholds, the 50/50 split and the ability points.</p>
       </figure>
       <div class="ex drill" id="drill" tabindex="-1" role="region" aria-labelledby="drill-t" hidden></div>
       <figure class="ex">
@@ -111,20 +112,9 @@
         <div class="ex-h"><span class="label">Exhibit S6</span><span class="ex-t">Stage 2: the top nine re-tested on consumer credit</span></div>
         <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit S6 stage-2 table"><table class="wide s2table">
         <thead><tr><th><span class="sr">Country</span></th><th class="n">Stage-1 rank</th><th>Consumer book</th><th>Delinquency signal</th><th class="n">Price</th><th class="n">Fee pool / yr</th><th class="n">Ability</th><th class="n">Score</th><th>Result</th></tr></thead>
-        <tbody>
-<tr class="hl"><th>Poland</th><td class="n" data-s1rank="PL"></td><td>PLN 237.6bn<small>≈ $60bn · bank consumer loans, Jun 2026 [5]</small></td><td>5.1%<small>consumer stage 3, Jun 2026 [5]</small></td><td class="n">1.0</td><td class="n">$146M</td><td class="n">6 of 8</td><td class="n"><b>0.88</b></td><td><span class="chip ok">Shortlist</span></td></tr>
-<tr class="hl"><th>Colombia</th><td class="n" data-s1rank="CO"></td><td>COP 223.6tn<small>≈ $70bn · consumer loans, Mar 2026 [21]</small></td><td>4.9%<small>consumer past due, Aug 2026 [22]</small></td><td class="n">0.6</td><td class="n">$98M</td><td class="n">6 of 8</td><td class="n"><b>0.77</b></td><td><span class="chip ok">Shortlist</span></td></tr>
-<tr class="hl"><th>Austria</th><td class="n" data-s1rank="AT"></td><td>€18.8bn<small>≈ $21bn · bank consumer loans, Sep 2026 [64]</small></td><td>3.0%<small>all-loan NPL ratio, 2025 [65]</small><span class="flag">proxy</span></td><td class="n">1.5</td><td class="n">$45M</td><td class="n">8 of 8</td><td class="n"><b>0.70</b></td><td><span class="chip ok">Shortlist</span></td></tr>
-<tr class="hl"><th>Saudi Arabia</th><td class="n" data-s1rank="SA"></td><td>SAR 481.1bn<small>≈ $128bn · bank consumer loans, Q1 2026 [32]</small></td><td>0.9%<small>NPL, ten largest listed banks, Q1 2026 [33]</small></td><td class="n">1.1</td><td class="n">$60M</td><td class="n">4 of 8</td><td class="n"><b>0.52</b></td><td><span class="chip ok">Shortlist</span></td></tr>
-<tr><th>Ireland</th><td class="n" data-s1rank="IE"></td><td>€14.8bn<small>≈ $16bn · consumer credit, Aug 2026 [76]</small></td><td>2.0%<small>bank consumer NPL, Sep 2023 [75]</small><span class="flag">old</span></td><td class="n">1.5</td><td class="n">$23M</td><td class="n">7 of 8</td><td class="n"><b>0.47</b></td><td><span class="chip wait">Runner-up</span></td></tr>
-<tr><th>Greece</th><td class="n" data-s1rank="GR"></td><td>€8.8bn<small>≈ $10bn · consumer credit, Aug 2026 [77]</small></td><td>8.6%<small>household NPL (incl. mortgages), H1 2026 [78]</small></td><td class="n">1.0</td><td class="n">$40M</td><td class="n">4 of 8</td><td class="n"><b>0.42</b></td><td><span class="chip mute">Out</span></td></tr>
-<tr><th>Denmark</th><td class="n" data-s1rank="DK"></td><td>DKK 122.2bn<small>≈ $18bn · consumer lending, May 2026 [74]</small></td><td>1.6%<small>all-loan NPL ratio, Jun 2025 [58]</small><span class="flag">proxy</span></td><td class="n">1.5</td><td class="n">$21M</td><td class="n">6 of 8</td><td class="n"><b>0.38</b></td><td><span class="chip mute">Out</span></td></tr>
-<tr><th>Finland</th><td class="n" data-s1rank="FI"></td><td>€28.0bn<small>≈ $31bn · consumer credit, all lenders, Mar 2025 [79]</small><span class="flag">old</span></td><td>1.4%<small>all-loan NPL ratio, Sep 2025 [58]</small><span class="flag">proxy</span></td><td class="n">1.4</td><td class="n">$29M</td><td class="n">4 of 8</td><td class="n"><b>0.34</b></td><td><span class="chip mute">Out</span></td></tr>
-<tr><th>India</th><td class="n" data-s1rank="IN"></td><td>₹19.9 lakh cr<small>≈ $210bn · personal loans + cards, Mar 2026 [41]</small></td><td>1.7%<small>unsecured retail GNPA, Mar 2026 [42]</small></td><td class="n">0.3</td><td class="n">$51M</td><td class="n">1 of 8</td><td class="n"><b>0.29</b></td><td><span class="chip mute">Out</span></td></tr>
-
-        </tbody>
+        <tbody id="fullScreenStage2"></tbody>
       </table></div>
-        <p class="src">USD at October 2026 rates: EUR 1.1145 [72], DKK 7.4755 per EUR [73], INR 94.91 [54], and the other rates as in the main case. "Proxy" means an all-loan NPL ratio, used where no consumer-only figure is published (Austria, Denmark, Finland). "Old" marks Ireland's 2023 consumer NPL and Finland's March 2025 book. Score = ½ × attractiveness (fee pool, log-scaled across the nine) + ½ × ability ÷ 8.</p>
+        <p class="src">USD at October 2026 rates: EUR 1.1145 [72], DKK 7.4755 per EUR [73], INR 94.91 [54], and the other rates as in the main case. "Proxy" flags a mismatch in signal coverage, definition or date (Austria, Saudi Arabia, Denmark, Finland, Greece, India and Ireland). "Old" marks Ireland's 2023 consumer NPL and Finland's March 2025 book. Score = ½ × attractiveness (fee pool, log-scaled across the nine) + ½ × ability ÷ 8.</p>
       </figure>
       <figure class="ex">
         <div class="ex-h"><span class="label">Exhibit S7</span><span class="ex-t">How the ranks move from stage 1 to stage 2</span></div>
@@ -139,7 +129,7 @@
 <!-- STRESS TEST -->
 <section id="stress" class="g">
   <div class="in">
-    <div class="head"><span class="label">05 · Stress test</span><h2>Poland and Colombia survive every setting; the fourth place is the close call</h2></div>
+    <div class="head"><span class="label">05 · Stress test</span><h2>Test which markets stay on the shortlist as the assumptions change</h2></div>
     <div class="stage">
       <div class="app">
         <div class="app-h"><b>Screen stress test</b><span class="chip ok" id="scrScen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Base case</span></span><span class="rt">Exhibit S8</span></div>
@@ -159,12 +149,13 @@
             </div>
           </div>
           <div class="row"><div class="shortchips" id="scrShort" aria-live="polite"></div><button class="btn" id="resetScr" type="button">Reset to base case</button></div>
+          <div class="row scenario-actions" id="screenActions"></div>
           <p class="change" id="scrChange" aria-live="polite"></p>
           <p class="note" id="scrNote"></p>
           <span class="sub-t">Stage-2 score, re-sorted</span>
           <div class="cmp" id="scrBars"></div>
         </div>
-        <p class="src">Lowering a threshold can't bring back a knocked-out country that has no scoring data. A country without national data that reaches the top nine stays off the shortlist, and the note says so. The settings are the author's assumptions.</p>
+        <p class="src">Lowering a knock-out threshold can admit more countries into stage 1. A country without national data that reaches the top nine stays off the shortlist, and the note says so. The settings are the author's assumptions.</p>
       </div>
     </div>
     <figure class="ex after">
@@ -182,15 +173,15 @@
     <div class="stack">
       <div class="ex">
         <ul class="checks">
-          <li><span>Stage 1 uses comparable international data, so it is broad but crude: household debt includes mortgages.</span></li>
+          <li><span>Stage 1 uses older debt/GDP ratios and 2026 GDP estimates. This is a rough household-debt proxy, including mortgages, not an observed 2026 debt balance.</span></li>
           <li><span>Stage 2 uses each country's own data, so definitions differ (stage 3, past due, NPL, GNPA). Read the comparison directionally.</span></li>
-          <li><span>Austria, Denmark and Finland use an all-loan NPL as a proxy. Ireland's consumer NPL is from 2023, and Finland's book is from March 2025.</span></li>
+          <li><span>Austria, Saudi Arabia, Denmark and Finland use all-loan NPL proxies; Greece uses a household ratio including mortgages, and India a bank unsecured-retail ratio applied to a broader book. Ireland's consumer NPL is from 2023, and Finland's book is from March 2025.</span></li>
           <li><span>The thresholds, the 50/50 split and the ability points are judgement, and you can test them in Exhibit S8.</span></li>
           <li><span>The screen ranks where to look; the main case decides where to go.</span></li>
         </ul>
       </div>
       <details class="ex log">
-        <summary><span class="ex-h"><span class="label">Verification log, screen only</span><span class="ex-t">What was checked for the screen, and what changed</span></span></summary>
+        <summary><span class="ex-h"><span class="label">Original verification log, screen only · historical</span><span class="ex-t">What was checked for the screen, and what changed</span></span></summary>
         <div class="tscroll" tabindex="0" role="region" aria-label="Screen verification log"><table class="wide" id="screenLog"><thead><tr><th>Claim</th><th>Value used</th><th>Source</th><th>How read</th><th>Result</th></tr></thead><tbody></tbody></table></div>
       </details>
       <div class="ex">

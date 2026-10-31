@@ -1,18 +1,15 @@
 // screen.js: pure functions for the 24-country screen (framework/screening.html). No DOM access.
-import {SCREEN_DETAIL, SENSITIVITY, BASE} from './data.js';
+import {SCREEN_DETAIL, BASE, priceIndexOf} from './data.js';
 import {computeCountry} from './model.js';
 
 export const BASE_SCREEN = {minDebt: 40, minNPL: 1.0, wA: 0.5, topN: 9};
 export const SHORTLIST_SIZE = 4;
-const POLAND_GDP_PER_CAPITA = 31186;  // price index = 1.00 for Poland
 const BY_CODE = Object.fromEntries(SCREEN_DETAIL.map(r => [r.code, r]));
 export const record = code => BY_CODE[code];
 
-// Stage-2 sources by country: [book, delinquency signal] (SCREENING_PAGE_SPEC.md, section 3.1).
-export const STAGE2_SOURCES = {
-  PL: ['[5]', '[5]'], CO: ['[21]', '[22]'], AT: ['[64]', '[65]'], SA: ['[32]', '[33]'], IE: ['[76]', '[75]'],
-  GR: ['[77]', '[78]'], DK: ['[74]', '[58]'], FI: ['[79]', '[58]'], IN: ['[41]', '[42]'],
-};
+// Stage-2 sources by country: [book, delinquency signal] (SCREENING_PAGE_SPEC.md).
+export const STAGE2_SOURCES = Object.fromEntries(SCREEN_DETAIL.filter(r => r.stage2)
+  .map(r => [r.code, [r.stage2.bookSource, r.stage2.signalSource]]));
 
 // Display grouping for the long list. Plain geography (EU membership, continent), not model data.
 export const REGIONS = [
@@ -33,20 +30,21 @@ export function listReasons(r) {
 }
 
 export const householdDebt = r => (r.hhDebtPctGDP == null ? null : r.hhDebtPctGDP / 100 * r.gdpUSDm / 1000);  // $bn
-export const priceIndex = r => Math.min(1.5, Math.sqrt(r.gdpPerCapitaUSD / POLAND_GDP_PER_CAPITA));
+export const priceIndex = priceIndexOf;
 export const abilityOf = r => r.ability.language[0] + r.ability.rules[0] + r.ability.client[0] + r.ability.neighbour[0];
 
 // First knock-out that applies, or null. Uruguay has no household-debt figure, so it always fails K1.
 export function knockOut(r, {minDebt = BASE_SCREEN.minDebt, minNPL = BASE_SCREEN.minNPL} = {}) {
   const debt = householdDebt(r);
   if (debt == null || debt < minDebt) return 'K1';
-  if (r.bankNPL < minNPL) return 'K2';
+  if (r.bankNPL == null || r.bankNPL < minNPL) return 'K2';
   if (r.ability.language[0] === 0 && r.ability.client[0] === 0 && r.ability.neighbour[0] === 0) return 'K3';
   return null;
 }
 
 // Log-scale values to 0–1 across the set.
 function logScale(values) {
+  if (!values.length) return [];
   const ln = values.map(Math.log), lo = Math.min(...ln), hi = Math.max(...ln);
   return ln.map(v => (hi > lo ? (v - lo) / (hi - lo) : 1));
 }
@@ -99,7 +97,23 @@ export function runStage2(params = {}) {
   return runScreen(params).stage2.map(({code, feePoolUSDm, score, rank, result}) => ({code, feePoolUSDm, score, rank, result}));
 }
 
-export const thresholdToEnter = code => SENSITIVITY.thresholds[code];
+// Vary one stage-2 signal with all other settings at the base case. Null means
+// that the market cannot enter within a 0–100% delinquency range.
+export function thresholdToEnter(code, params = {}) {
+  if (!BY_CODE[code]?.stage2) return null;
+  const includes = signal => runScreen({...params, signalOverrides: {...params.signalOverrides, [code]: signal}}).shortlist.includes(code);
+  if (!includes(1)) return null;
+  let lo = 1e-12, hi = 1;
+  if (includes(lo)) return 0;
+  for (let i = 0; i < 55; i++) {
+    const mid = (lo + hi) / 2;
+    if (includes(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+export const baseScreen = () => runScreen(BASE_SCREEN);
 
 // Plain-English difference between two shortlists, e.g. "Ireland replaces Saudi Arabia".
 export function describeChange(base, next) {

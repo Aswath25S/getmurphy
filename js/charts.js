@@ -1,9 +1,11 @@
 // charts.js: comparison-row bar charts, Harvey balls and the shared tooltip. No model logic here.
 
 let tip = null;
+let tipOwner = null;
 
 export function initTooltip(el) {
   tip = el;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 }
 
 function placeTip(e) {
@@ -19,12 +21,23 @@ function placeTip(e) {
 function hideTip() {
   if (!tip) return;
   tip.style.opacity = 0;
+  tip.setAttribute('aria-hidden', 'true');
+  tipOwner?.removeAttribute('aria-describedby');
+  tipOwner = null;
   tip.style.left = tip.style.top = '0px';
 }
 
 // Tooltip for any element, on hover and on keyboard focus.
 export function attachTip(el, fn) {
-  const show = html => { if (!tip) return; tip.innerHTML = html; tip.style.opacity = 1; };
+  const show = html => {
+    if (!tip) return;
+    tipOwner?.removeAttribute('aria-describedby');
+    tipOwner = el;
+    tip.innerHTML = html;
+    tip.style.opacity = 1;
+    tip.setAttribute('aria-hidden', 'false');
+    el.setAttribute('aria-describedby', tip.id);
+  };
   const hide = hideTip;
   el.addEventListener('mousemove', e => { show(fn()); placeTip(e); });
   el.addEventListener('mouseleave', hide);
@@ -36,37 +49,30 @@ export function attachTip(el, fn) {
   el.addEventListener('blur', hide);
 }
 
-function bindTip(el) {
-  el.addEventListener('mousemove', e => {
-    if (!tip || !el._tip) return;
-    tip.innerHTML = el._tip();
-    tip.style.opacity = 1;
-    placeTip(e);
-  });
-  el.addEventListener('mouseleave', hideTip);
-}
-
-function makeRow() {
-  const el = document.createElement('div');
+function makeRow(withDetails) {
+  const el = document.createElement(withDetails ? 'details' : 'div');
   el.className = 'crow';
-  el.innerHTML = '<div class="ctop"><span class="nm"><span class="rk"></span><span class="lb"></span></span><span class="vv"></span></div>'
-    + '<div class="ctrack"><span class="zero"></span><span class="cfill"></span></div>';
-  bindTip(el);
+  const content = '<span class="ctop"><span class="nm"><span class="rk"></span><span class="lb"></span></span><span class="vv"></span></span>'
+    + '<span class="ctrack" aria-hidden="true"><span class="zero"></span><span class="cfill"></span></span>';
+  el.innerHTML = withDetails ? `<summary>${content}<span class="detail-label">Details</span></summary><div class="chart-detail"></div>` : content;
   return {
     el,
     rk: el.querySelector('.rk'), lb: el.querySelector('.lb'), vv: el.querySelector('.vv'),
     zero: el.querySelector('.zero'), fill: el.querySelector('.cfill'),
+    detail: el.querySelector('.chart-detail'),
   };
 }
 
 // Render (or update in place) a list of comparison rows: label left, big value right, 8px track underneath.
 // items: [{key, label, v, hi, rank?, tip?}]. Rows are keyed so fills animate and re-ranked rows move rather than redraw.
 export function barRows(host, items, {min, max, show}) {
+  // Replace pre-rendered rows once, then retain live rows and their expanded state.
+  if (!host._rows) host.replaceChildren();
   const rows = host._rows || (host._rows = new Map());
   const span = max - min || 1, z = (0 - min) / span * 100;
   items.forEach(it => {
     let r = rows.get(it.key);
-    if (!r) { r = makeRow(); rows.set(it.key, r); }
+    if (!r) { r = makeRow(!!it.tip); rows.set(it.key, r); }
     const w = Math.abs(it.v) / span * 100, left = it.v >= 0 ? z : z - w;
     r.el.classList.toggle('neg', it.v < 0 && show(it.v).includes('−'));
     r.rk.textContent = it.rank ?? '';
@@ -78,7 +84,7 @@ export function barRows(host, items, {min, max, show}) {
     r.fill.classList.toggle('hi', !!it.hi);
     r.fill.style.left = left + '%';
     r.fill.style.width = Math.max(w, 0.6) + '%';
-    r.el._tip = it.tip || null;
+    if (r.detail) r.detail.innerHTML = it.tip();
     host.appendChild(r.el);  // appending an existing node moves it, which keeps the rank order
   });
   // Drop rows whose key is no longer in the list (e.g. a country that left the stage-2 set).

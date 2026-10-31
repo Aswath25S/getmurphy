@@ -1,4 +1,5 @@
-// content.js: copy shared between the framework pages and the country pages, verbatim from reference/index.html.
+import {C, SCREEN_DETAIL} from './data.js';
+// content.js: copy shared between the framework pages and the country pages, initially adapted from archive/reference/index.html.
 // Strings are trusted HTML. [n] citations are turned into source links at render time; data-k spans are filled from the model.
 
 export const SLUG = {PL: 'poland', CO: 'colombia', AT: 'austria', SA: 'saudi-arabia'};
@@ -7,10 +8,10 @@ export const SLUG = {PL: 'poland', CO: 'colombia', AT: 'austria', SA: 'saudi-ara
 export const VERDICTS = {
   PL: {status: 'Enter · build', chip: 'ok', go: true, one: 'The largest fee pool and the warmest way in.',
     body: 'About $<span data-k="pool-PL"></span>M a year in fees in the base case, the EU\'s highest bank NPL ratio [6], and the EU rulebook Murphy already runs [1]. Way in through Santander Consumer Bank Polska [10] and Revolut\'s 5.2M Polish customers [11].'},
-  CO: {status: 'Enter · light', chip: 'ok', one: 'The best product fit, nearly the same economics.',
+  CO: {status: 'Enter · light', chip: 'ok', one: 'Spanish is ready, with a smaller entry team.',
     body: 'Spanish is live in Murphy\'s Latin American markets [1], and BBVA, a Murphy client [2], runs a bank in Colombia [31]. Revolut won a Colombian bank licence and plans unsecured consumer loans for 2027 [26]. Run it from Mexico, where Murphy is already live [1].'},
-  AT: {status: 'Enter · add-on', chip: 'ok', one: 'Small, but almost free to add from Germany.',
-    body: 'About $<span data-k="pool-AT"></span>M a year in fees on a €18.8bn consumer book [64]. German is already live, and Germany and Italy are next door [1]. Santander Consumer Bank Austria has a €3.75bn book and 397,000 customers [66].'},
+  AT: {status: 'Enter · add-on', chip: 'ok', one: 'Reuse Germany for a smaller entry team.',
+    body: 'About $<span data-k="pool-AT"></span>M a year in fees on a €18.824bn consumer book [64]. German is already live, and Germany and Italy are next door [1]. Santander Consumer Bank Austria has a €3.75bn book and 397,000 customers [66].'},
   SA: {status: 'Wait', chip: 'wait', one: 'A big loan book with almost nothing overdue.',
     body: 'A 0.9% NPL ratio at the ten largest listed banks [33] and 0.3% consumer-loan growth [32] cap the volume. Call-centre jobs are reserved for Saudi nationals [36]. Serve inbound BNPL demand from Murphy\'s UAE market [1].'},
 };
@@ -20,11 +21,11 @@ export const MARKET = {
   PL: {book: ['PLN 237.6bn', '≈ $60bn · bank consumer loans, Jun 2026 [5]'], growth: ['+12.1%', 'year on year, Jun 2026 [5]'],
     signal: ['5.1%', 'consumer loans in stage 3 (impaired), Jun 2026 [5]. Poland has the EU\'s highest bank NPL ratio [6][7]'],
     land: 'Erste took control of Santander Bank Polska in Jan 2026 [8] and rebranded it in Apr 2026 [9]; Revolut has 5.2M Polish customers [11]'},
-  CO: {book: ['COP 223.6tn', '≈ $70bn · 28.6% of COP 781.8tn, Mar 2026 [21]'], growth: ['+4.1% real', 'year on year, Aug 2026 [22]'],
-    signal: ['4.9%', 'consumer loans past due (&gt;30 days), Aug 2026 [22]; 7.3% in Nov 2024 [23]'],
-    land: 'Total loans reached COP 803.4tn in Aug 2026 [22]; an analyst forecast expects loan quality to come under pressure in H2 2026 [23]'},
-  AT: {book: ['€18.8bn', '≈ $21bn · bank consumer loans to households, Sep 2026 [64]'], growth: ['+5.6%', 'Dec 2025 to Sep 2026; +2.0% in 2025 [64]'],
-    signal: ['3.0%', 'all-loan NPL ratio of Austrian banks, 2025 [65]. Proxy: no consumer-only figure is published'],
+  CO: {book: ['COP 223.6tn', '≈ $70bn · 28.6% of COP 781.8tn, Mar 2026 [21]'], growth: ['+3.4% real', 'year on year, Mar 2026 [21]'],
+    signal: ['5.0%', 'consumer loans past due (&gt;30 days), Mar 2026 [21]'],
+    land: 'Book derived from a rounded 28.6% share of COP 781.8tn total loans; delinquency and book use the same March 2026 period [21]'},
+  AT: {book: ['€18.824bn', 'bank consumer loans to households, Sep 2026 [64]'], growth: ['+' + ((18.824 / 17.821 - 1) * 100).toFixed(2) + '%', 'Dec 2025 to Sep 2026; +1.96% in 2025 [64]'],
+    signal: ['3.0%', 'all-loan NPL ratio of Austrian banks, 2025 [65]. Proxy: this is a consolidated all-loan ratio, not a domestic consumer-only ratio'],
     land: 'Santander Consumer Bank Austria: €3.75bn book, 397,000 customers [66]; private bankruptcies up 5% to 4,728 in H1 2026 [67]'},
   SA: {book: ['SAR 481.1bn', '≈ $128bn · bank consumer loans, Q1 2026 [32]'], growth: ['+0.3%', 'year on year, Q1 2026 [32]'],
     signal: ['0.9%', 'NPL ratio, ten largest listed banks, Q1 2026 [33]'],
@@ -65,8 +66,14 @@ export const NEXT = {
 // Exhibit 12, with the markets each trigger affects.
 export const TRIGGERS = [
   [['PL', 'CO'], 'The Polish pilot underperforms the in-house team at day 90. Pause the Warsaw build and move that budget to a full Colombia entry, which has almost the same break-even share (Exhibit 8).'],
-  [['CO'], 'Colombian consumer delinquency rises from 4.9% [22] to 6%, as the analyst outlook allows [23]. Colombia\'s fee pool grows by about a fifth (6.0 ÷ 4.9), close to Poland\'s, so move it up to a full build.'],
+  [['CO'], 'If Colombian consumer delinquency rises from <span data-k="co-stress-base"></span>% [21] to 6% (scenario assumption), its fee pool increases <span data-k="co-stress-growth"></span>% to $<span data-k="co-stress-pool"></span>M, or <span data-k="co-stress-pl-share"></span>% of Poland\'s base-case pool. Reassess whether a full build is justified.'],
   [['SA'], 'A Gulf BNPL lender asks for collections in Saudi Arabia. Serve it from the UAE with no local team, which turns Saudi Arabia into a near-zero-cost add-on.'],
-  [['AT'], 'Austrian consumer delinquency turns out to be below about 1.2%, against the 3.0% all-loan proxy [65]. Austria drops off the shortlist (Exhibit 3). Ireland, the runner-up, takes the slot if its consumer NPL is above about 2.6% [75].'],
+  [['AT'], 'If Austrian consumer delinquency is below about <span data-k="threshold-AT"></span>, versus the 3.0% all-loan proxy [65], Austria drops out and Ireland takes its slot with other inputs at base. Separately, Ireland enters ahead of Saudi Arabia above about <span data-k="threshold-IE"></span> consumer NPL (Exhibit 3).'],
   [['PL'], 'Fees in Poland come in at 2% of collected instead of 3%. Poland\'s break-even share rises from about <span data-k="be-PL-base"></span>% to about <span data-k="be-PL-fee2"></span>% (Exhibit 8). The case gets thinner and Colombia\'s lower team cost matters more.'],
 ];
+
+for (const code of Object.keys(MARKET)) {
+  const r = SCREEN_DETAIL.find(r => r.code === code), s = r.stage2;
+  MARKET[code].book[1] = `≈ $${s.bookUSDbn.toFixed(2)}bn · ${s.bookLabel} ${s.bookSource}`;
+  MARKET[code].signal[0] = (s.signal * 100).toFixed(1) + '%';
+}

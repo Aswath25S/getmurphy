@@ -1,9 +1,11 @@
 // screening-main.js: wires the screen data and logic into framework/screening.html.
-import {SCREEN_DETAIL, SENSITIVITY, VLOG, SRC} from './data.js';
+import {SCREEN_DETAIL, BASE as MODEL_BASE, CURE, VLOG, SRC} from './data.js';
 import {
   BASE_SCREEN, REGIONS, STAGE2_SOURCES, record, listReasons, householdDebt, priceIndex, abilityOf,
   runScreen, thresholdToEnter, describeChange,
 } from './screen.js';
+import {renderScreenTable} from './screen-sections.js';
+import {scenarioControls, readScenario} from './scenario.js';
 import {barRows, harvey, attachTip} from './charts.js';
 import {$, setK, esc, linkCitations, reducedMotion} from './site.js';
 
@@ -61,7 +63,7 @@ function renderOverview() {
   const step = (href, i, b, span, end) => `<a class="step${end ? ' end' : ''}" href="${href}"><i>${i}</i><b>${b}</b><span>${span}</span></a>`;
   $('funnel').innerHTML =
     step('#longlist', 'Long list', `${SCREEN_DETAIL.length} countries`, 'Next to a live Murphy market or a client\'s footprint, plus large emerging markets')
-    + step('#knockouts', 'Knock-outs', `${BASE.stage1.survivors.length} remain`, `Out: ${count('K2')} with bank NPL under 1%, ${count('K1')} too small, ${count('K3')} with no way in`)
+    + step('#knockouts', 'Knock-outs', `${BASE.stage1.survivors.length} remain`, `Out: ${count('K2')} with bank NPL under 1%, ${count('K1')} below the debt floor or missing debt data, ${count('K3')} with no way in`)
     + step('#stage1', 'Stage 1', `Top ${BASE_SCREEN.topN}`, 'Ranked half on attractiveness and half on ability to win')
     + step('#stage2', 'Stage 2', `${BASE.shortlist.length} shortlisted`, 'Re-tested on national consumer-credit data', true);
 }
@@ -97,7 +99,7 @@ function renderKnockouts() {
   const card = (label, rule, list, val) => `<div class="ex ko-card"><div class="ex-h"><span class="label">${label}</span><span class="ex-t">${rule}</span></div>`
     + `<div>${rows(list, val)}</div><p class="note">${list.length} ${list.length === 1 ? 'country' : 'countries'} removed</p></div>`;
   $('koCards').innerHTML =
-    card('K1 · Too small', `Household debt under $${BASE_SCREEN.minDebt}bn`, byKo('K1'),
+    card('K1 · Debt floor or missing data', `Household debt under $${BASE_SCREEN.minDebt}bn`, byKo('K1'),
       r => (householdDebt(r) == null ? `No IMF figure; GDP $${Math.round(r.gdpUSDm / 1000)}bn [56]` : `$${Math.round(householdDebt(r))}bn [55][56]`))
     + card('K2 · Too little goes unpaid', `Bank NPL under ${BASE_SCREEN.minNPL.toFixed(1)}% [58]`,
       byKo('K2').sort((a, b) => a.bankNPL - b.bankNPL), r => `${r.bankNPL.toFixed(1)}% · ${esc(r.nplDate)}${oldFlag(r)}`)
@@ -109,7 +111,7 @@ function renderKnockouts() {
 const KO_ORDER = {K2: 1, K1: 2, K3: 3};
 const COLS = [
   {key: 'name', label: 'Country', val: r => r.name, cell: r => `<th scope="row"><button type="button" class="rowbtn">${esc(r.name)}</button></th>`},
-  {key: 'pct', label: 'Household debt, % GDP', num: true, val: r => r.hhDebtPctGDP, show: v => v.toFixed(1) + '%'},
+  {key: 'pct', label: 'Household debt, % GDP', num: true, val: r => r.hhDebtPctGDP, cell: r => `<td class="n">${r.hhDebtPctGDP == null ? '—' : r.hhDebtPctGDP.toFixed(2) + '%'}<small>${esc(r.hhDebtDate)} ${r.hhDebtSource}</small></td>`},
   {key: 'debt', label: 'Household debt, $bn', num: true, val: householdDebt, show: v => Math.round(v).toLocaleString('en-US')},
   {key: 'npl', label: 'Bank NPL', num: true, val: r => r.bankNPL,
     cell: r => `<td class="n">${r.bankNPL == null ? '—' : r.bankNPL.toFixed(1) + '%'}<small>${esc(r.nplDate)} ${r.nplSource}${oldFlag(r)}</small></td>`},
@@ -165,7 +167,7 @@ function wireStage1Table() {
   });
   $('s1Table').tBodies[0].addEventListener('click', e => {
     const tr = e.target.closest('tr[data-code]');
-    if (tr) openDrill(tr.dataset.code, tr.querySelector('.rowbtn'));
+    if (tr && !e.target.closest('a')) openDrill(tr.dataset.code, tr.querySelector('.rowbtn'));
   });
   $('hvLegend').innerHTML = [0, 1, 2].map(p => `<span class="hb">${harvey(p * 2)}${p} ${p === 1 ? 'point' : 'points'}</span>`).join('');
 }
@@ -175,31 +177,31 @@ let drillOrigin = null;
 
 function openDrill(code, origin) {
   const r = record(code), d = $('drill'), s = S1[code], debt = householdDebt(r), price = priceIndex(r);
-  const capped = Math.sqrt(r.gdpPerCapitaUSD / 31186) > 1.5;
+  const capped = Math.sqrt(r.gdpPerCapitaUSD / record('PL').gdpPerCapitaUSD) > 1.5;
   const steps = [
     debt == null
       ? `No IMF household-debt figure; GDP is ${money(r.gdpUSDm)}M [56]`
-      : `${r.hhDebtPctGDP.toFixed(2)}% × ${money(r.gdpUSDm)}M GDP = <b>$${debt.toFixed(1)}bn</b> household debt [55][56]`,
+      : `${r.hhDebtPctGDP.toFixed(2)}% (${esc(r.hhDebtDate)}) × ${money(r.gdpUSDm)}M GDP = <b>$${debt.toFixed(1)}bn</b> household-debt proxy [55][56]`,
     r.bankNPL == null ? 'No bank NPL figure' : `× <b>${r.bankNPL.toFixed(1)}%</b> bank NPL (${esc(r.nplDate)}) ${r.nplSource}${oldFlag(r)}`,
-    `× price index <b>${price.toFixed(2)}</b> = √(${money(r.gdpPerCapitaUSD)} ÷ $31,186 GDP per capita)${capped ? ', capped at 1.5' : ''} [57]`,
+    `× price index <b>${price.toFixed(2)}</b> = √(${money(r.gdpPerCapitaUSD)} ÷ ${money(record('PL').gdpPerCapitaUSD)} GDP per capita)${capped ? ', capped at 1.5' : ''} [57]`,
   ];
   if (s) steps.push(`→ attractiveness <b>${s.attractiveness.toFixed(2)}</b> (log-scaled across the ${BASE.stage1.survivors.length} survivors)`);
   const ability = `<dl class="parts">${PARTS.map(([k, label]) => `<div><dt>${label}</dt><dd><b>${r.ability[k][0]}</b> · ${esc(r.ability[k][1])}</dd></div>`).join('')}</dl>`;
   const result = s
     ? `Stage-1 score ${BASE_SCREEN.wA} × ${s.attractiveness.toFixed(2)} + ${1 - BASE_SCREEN.wA} × ${s.ability}/8 = <b>${s.score.toFixed(2)}</b>, rank <b>${s.rank} of ${BASE.stage1.survivors.length}</b>: ${s.rank <= BASE_SCREEN.topN ? 'goes to stage 2' : 'cut'}`
-    : `Knocked out by <b>${KO[code]}</b>: ${esc(r.stage1Outcome.replace(/^K\d\s*/, ''))}`;
+    : `Knocked out by <b>${KO[code]}</b>: ${esc(KO_TEXT[KO[code]](r))}`;
   let html = `<div class="drill-h"><div class="ex-h"><span class="label">Country calculation</span><h3 id="drill-t">${esc(r.name)}</h3></div>`
     + `<button type="button" class="btn" id="drillClose">Close <span aria-hidden="true">✕</span></button></div>`
     + `<div class="drill-b"><div><span class="sub-t">Stage 1</span><ol class="calc">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`
     + `<p class="calc-a">Ability to win: ${PARTS.map(([k]) => r.ability[k][0]).join(' + ')} = <b>${abilityOf(r)} of 8</b></p>${ability}<p class="calc-r">${result}</p></div>`;
   if (r.stage2) {
-    const x = r.stage2, [bookSrc, sigSrc] = STAGE2_SOURCES[code];
+    const x = r.stage2, computed = S2[code], [bookSrc, sigSrc] = STAGE2_SOURCES[code];
     html += `<div><span class="sub-t">Stage 2</span><dl class="parts">`
       + `<div><dt>Consumer book</dt><dd><b>$${x.bookUSDbn.toFixed(1)}bn</b> ${bookSrc}</dd></div>`
       + `<div><dt>Delinquency signal</dt><dd><b>${(x.signal * 100).toFixed(1)}%</b> · ${esc(x.signalLabel.replace(/\s*\(proxy\)/, ''))} ${sigSrc}${x.proxy ? flag('proxy') : ''}</dd></div>`
-      + `<div><dt>Price index</dt><dd><b>${x.price.toFixed(1)}</b></dd></div>`
-      + `<div><dt>Fee pool</dt><dd><b>$${x.feePoolUSDm.toFixed(1)}M</b> a year (book × signal × 2 × 79% × 3% × price)</dd></div>`
-      + `<div><dt>Stage-2 score</dt><dd><b>${x.score.toFixed(2)}</b>, rank ${x.rank} of ${BASE.stage2.length}</dd></div>`
+      + `<div><dt>Price index</dt><dd><b>${x.price.toFixed(6)}</b></dd></div>`
+      + `<div><dt>Fee pool</dt><dd><b>$${computed.feePoolUSDm.toFixed(1)}M</b> a year (book × signal × ${MODEL_BASE.K} × ${Math.round(CURE * 100)}% × ${MODEL_BASE.fee}% × price)</dd></div>`
+      + `<div><dt>Stage-2 score</dt><dd><b>${computed.score.toFixed(2)}</b>, rank ${computed.rank} of ${BASE.stage2.length}</dd></div>`
       + `<div><dt>Result</dt><dd>${after2(code)}</dd></div></dl></div>`;
   }
   d.innerHTML = html + '</div>';
@@ -239,7 +241,7 @@ function renderStage1Bars() {
 
 /* ---------- Exhibit S6 (stage-1 rank column) and S7: slope chart ---------- */
 function renderStage2() {
-  document.querySelectorAll('[data-s1rank]').forEach(td => { td.textContent = S1[td.dataset.s1rank].rank; });
+  renderScreenTable($('fullScreenStage2'), {withStage1: true});
   const rows = BASE.stage2, W = 560, top = 52, gap = 34, xL = 170, xR = 390, H = top + gap * (rows.length - 1) + 24;
   const y = n => top + (n - 1) * gap;
   const line = r => {
@@ -286,24 +288,24 @@ function initStress() {
     })), {min: 0, max: 1, show: x => x.toFixed(2)});
   }
 
-  set(base);
-  Object.values(inputs).forEach(el => el.addEventListener('input', render));
-  $('resetScr').addEventListener('click', () => { set(base); render(); });
+  const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
+  const updateURL = scenarioControls($('screenActions'), 'screen', values, base);
+  set(readScenario('screen', base, inputs));
+  Object.values(inputs).forEach(el => el.addEventListener('input', () => { render(); updateURL(); }));
+  $('resetScr').addEventListener('click', () => { set(base); render(); updateURL(); });
   render();
 }
 
 /* ---------- Exhibit S9: break points ---------- */
 function renderBreaks() {
-  const t = SENSITIVITY.thresholds, p = c => '~' + (Object.values(thresholdToEnter(c))[0] * 100).toFixed(1) + '%';
-  const [wKey, wList] = Object.entries(SENSITIVITY.weights).find(([, list]) => list.join() !== BASE.shortlist.join());
+  const p = c => { const v = thresholdToEnter(c); return v == null ? 'not reachable' : '~' + (v * 100).toFixed(2) + '%'; };
   const rows = [
-    [`Attractiveness weight ${wKey.split('/')[0]}%`, describeChange(BASE.shortlist, wList).replace(/\.$/, '')],
+    ['Attractiveness weight 30%', describeChange(BASE.shortlist, runScreen({wA: 0.3}).shortlist).replace(/\.$/, '')],
     [`Austria's consumer delinquency below ${p('AT')}`, 'Austria drops out'],
     [`Ireland's above ${p('IE')}`, 'Ireland enters'],
     [`Finland ${p('FI')} · Denmark ${p('DK')} · India ${p('IN')}`, 'Each would enter'],
-    ['Greece', `Would need ${p('GR')}: effectively never`],
+    [`Greece above ${p('GR')}`, 'Greece enters; well above the base-case signal'],
   ];
-  if (!t.GR) rows.pop();
   $('breaks').tBodies[0].innerHTML = rows.map(([a, b]) => `<tr><th class="wrap">${a}</th><td>${b}</td></tr>`).join('');
 }
 

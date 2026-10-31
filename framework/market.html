@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
-<script type="module" src="../js/main.js" blocking="render"></script>
+<script type="module" src="../js/main.js"></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="market" data-root="../">
@@ -23,10 +23,11 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">03 · Market · weight <span data-k="w-market"></span>%</span>
-    <h1 class="ph1">Poland has the largest fee pool, about one and a half times Colombia's and three times Austria's</h1>
+    <h1 class="ph1">Poland has the largest fee pool, <span data-k="pool-ratio-PL-CO"></span> times Colombia's and <span data-k="pool-ratio-PL-AT"></span> times Austria's</h1>
     <div class="prose"><p>The loan book alone doesn't tell you how much collections work a country has. Saudi Arabia's book is twice Poland's, but personal finance there is repaid by salary deduction [35], so little goes overdue. Austria's book is a third of Poland's, but Murphy would earn a higher fee per euro. What matters is <strong>how much money goes overdue each year and what a lender will pay to recover it.</strong></p></div>
   </div>
 </section>
@@ -45,7 +46,7 @@
       <div class="ex-h"><span class="label">Exhibit 5</span><span class="ex-t">Estimated yearly fee pool for early-stage consumer collections</span></div>
       <div class="cmp" id="poolChart"></div>
       <div class="legend"><span><i class="hi"></i>Recommended market</span><span><i></i>Other candidates</span></div>
-      <p class="src">Fee pool = consumer book (Exhibit 4) × delinquency signal (Exhibit 4) × <span data-k="K"></span> × <span data-k="cure"></span>% collected × <span data-k="fee"></span>% fee × local price index. <span data-k="cure"></span>% is roughly the midpoint of the collection rates Murphy publishes from its pilots (76–81%) [1]. <strong>Assumptions</strong> (mine, adjustable in <a href="financials.html">Exhibit 8</a>): the multiplier of <span data-k="K"></span> for balances that enter early-stage collections each year relative to the impaired stock; the <span data-k="fee"></span>% success fee; and the price index (Poland <span data-k="price-PL"></span>, Colombia <span data-k="price-CO"></span>, Austria <span data-k="price-AT"></span>, Saudi Arabia <span data-k="price-SA"></span>), which stands in for what a local human collector costs relative to Poland. It is set by one rule for every market: √(GDP per capita ÷ Poland's) [57], capped at 1.5.</p>
+      <p class="src">Fee pool = consumer book (Exhibit 4) × delinquency signal (Exhibit 4) × <span data-k="K"></span> × <span data-k="cure"></span>% collected × <span data-k="fee"></span>% fee × local price index. <span data-k="cure"></span>% is an author assumption informed by Murphy’s pilot collection rates (76–81%) [1], not a measured country cure rate. <strong>Assumptions</strong> (mine, adjustable in <a href="financials.html">Exhibit 8</a>): the multiplier of <span data-k="K"></span> for balances that enter early-stage collections each year relative to the impaired stock; the <span data-k="fee"></span>% success fee; and the price index (Poland <span data-k="price-PL"></span>, Colombia <span data-k="price-CO"></span>, Austria <span data-k="price-AT"></span>, Saudi Arabia <span data-k="price-SA"></span>), which stands in for what a local human collector costs relative to Poland. The slider fee is the Poland-equivalent rate; the index adjusts the effective local fee. It is calculated at full precision by one rule for every market: √(GDP per capita ÷ Poland's) [57], capped at 1.5.</p>
     </figure>
   </div>
 </section>

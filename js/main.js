@@ -7,6 +7,7 @@ import {
   renderVerdictBand, renderMarketTable, renderPoolChart, competitionCard, renderFitTable, renderHarveyLegend,
   renderRisks, initFinancials, initScorecard, buildPlan, nextCard, renderTriggers, renderMethod,
 } from './sections.js';
+import {renderScreenSummary, renderScreenThresholds} from './screen-sections.js';
 import {renderCountryCards, renderCountry} from './country.js';
 
 // The screen's logic is only needed on the screening page.
@@ -16,7 +17,7 @@ const screening = PAGE === 'screening' ? await import('./screening-main.js') : n
 const PAGE_INIT = {
   home: {render: () => renderVerdictBand($('verdictCells'))},
   approach: {},
-  screen: {},
+  screen: {render: renderScreenSummary},
   screening: {render: () => screening.renderScreening(), live: () => screening.liveScreening()},
   market: {render: () => { renderMarketTable($('marketTable').tBodies[0]); renderPoolChart($('poolChart'), computeAll(BASE)); }},
   competition: {render: () => { $('compCards').innerHTML = ORDER.map(c => competitionCard(c)).join(''); }},
@@ -40,8 +41,11 @@ initTooltip($('tip'));
 init.render?.();
 renderPager();
 renderStaticValues();
+renderScreenThresholds();
 init.live?.();
 linkCitations();
+
+document.documentElement.classList.add('interactive');
 
 // A deep link (e.g. #stress) is resolved before web fonts load and change the page height; re-align once they have.
 if (location.hash) {

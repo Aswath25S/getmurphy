@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
-<script type="module" src="../js/main.js" blocking="render"></script>
+<script type="module" src="../js/main.js"></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="scorecard" data-root="../">
@@ -23,10 +23,11 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">08 · Scorecard</span>
-    <h1 class="ph1">Poland ranks first unless fit or competition carries most of the weight</h1>
+    <h1 class="ph1">Poland ranks first unless fit or competition outweighs market and financials combined</h1>
     
   </div>
 </section>
@@ -38,7 +39,8 @@
       <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 10 scorecard table"><table class="wide" id="scoreTable"><thead><tr><th>Dimension</th><th class="n">Weight</th><th class="n">Poland</th><th class="n">Colombia</th><th class="n">Austria</th><th class="n">Saudi</th></tr></thead><tbody></tbody></table></div>
       <div class="cmp" id="rankChart"></div>
       <div class="row"><span class="note" id="rankNote" aria-live="polite"></span><button class="btn" id="resetW" type="button">Reset weights</button></div>
-      <p class="src">Assumption: the scores are my judgement, anchored to the exhibits. Market reflects fee pool and growth (Exhibits 2–3). Competition is the inverse of intensity (Exhibit 6). Fit is the Exhibit 7 average, rescaled to 1–5 and rounded. Financials follow 3-year contribution and break-even share (Exhibit 8). Risk is higher when risk is lower (Exhibit 9). Poland scores at least as high as Colombia on every dimension. Austria beats it only on fit and Saudi Arabia only on competition. Austria ranks second on score because it is easy to enter, but its pool is a third of Poland's, which is why it is an add-on and not a build.</p>
+      <div class="row scenario-actions" id="scoreActions"></div>
+          <p class="src">Display weights sum to 100.0% when any weight is positive; scores use full-precision normalized weights. Assumption: the scores are my judgement, anchored to the exhibits. Market reflects fee pool and growth (Exhibits 4–5). Competition is the inverse of intensity (Exhibit 6). Fit is the Exhibit 7 average × 5/4, rounded to the nearest integer (minimum 1). Financials follow 3-year contribution and break-even share (Exhibit 8). Risk is higher when risk is lower (Exhibit 9). Poland scores at least as high as Colombia on every dimension. Austria beats it only on fit and Saudi Arabia only on competition. Austria ranks second on score because it is easy to enter, but its pool is about <span data-k="pool-share-AT-PL"></span>% of Poland's, which is why it is an add-on and not a build.</p>
     </figure>
   </div>
 </section>

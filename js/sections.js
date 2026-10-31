@@ -1,6 +1,10 @@
 // sections.js: renderers for the exhibits, shared by the framework pages and the country pages.
 import {C, ORDER, BASE, FIT, RISKS, DIM, PH, VLOG, SRC} from './data.js';
 import {computeAll, isBase, weightedScores, baseWeights, fitAverages, fmt, money} from './model.js';
+import {SOURCE_REVIEW, SOURCE_REVIEW_DEFAULT, AUDIT_NOTES} from './audit-notes.js';
+import {scenarioControls, readScenario} from './scenario.js';
+import {downloadFinancials} from './export.js';
+import {financialLedger, ledgerValue, LEDGER_NOTE, displayedWeights} from './ledger.js';
 import {barRows, harvey} from './charts.js';
 import {VERDICTS, MARKET, COMPETITION, NEXT, TRIGGERS} from './content.js';
 import {$, esc, href, countryPath} from './site.js';
@@ -34,7 +38,7 @@ export function renderMarketTable(tbody) {
 export function renderPoolChart(host, m) {
   barRows(host, ORDER.map(c => ({
     key: c, label: C[c].name, v: m[c].pool, hi: c === 'PL',
-    tip: () => `<b>${C[c].name}</b><br>Fee pool $${m[c].pool.toFixed(0)}M a year<br>Book $${(C[c].book / 1e9).toFixed(0)}bn · ${C[c].sig} · price index ${C[c].price.toFixed(1)}`,
+    tip: () => `<b>${C[c].name}</b><br>Fee pool $${m[c].pool.toFixed(0)}M a year<br>Book $${(C[c].book / 1e9).toFixed(0)}bn · ${C[c].sig} · price index ${C[c].price.toFixed(6)}`,
   })), {min: 0, max: Math.max(...ORDER.map(c => m[c].pool)) * 1.05, show: v => money(v, 0)});
 }
 
@@ -74,6 +78,14 @@ export function initFinancials() {
   const sFee = $('sFee'), sK = $('sK'), sShare = $('sShare');
   const set = ({fee, K, share}) => { sFee.value = fee; sK.value = K; sShare.value = share; };
 
+  const inputs = {fee: sFee, K: sK, share: sShare};
+  const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
+  const updateURL = scenarioControls($('finActions'), 'fin', values, BASE);
+  const exportButton = document.createElement('button');
+  exportButton.type = 'button'; exportButton.className = 'btn'; exportButton.dataset.action = 'export'; exportButton.textContent = 'Download model CSV';
+  exportButton.addEventListener('click', () => downloadFinancials(values()));
+  $('finActions').append(exportButton);
+
   function render() {
     const params = {fee: +sFee.value, K: +sK.value, share: +sShare.value};
     $('oFee').textContent = params.fee.toFixed(1) + '%';
@@ -90,10 +102,10 @@ export function initFinancials() {
     })), {min: Math.min(0, ...cums) * 1.15, max: Math.max(0.5, ...cums) * 1.1, show: v => money(v, 1)});
 
     $('finTable').tBodies[0].innerHTML = ORDER.map(c => {
-      const r = m[c], x = C[c];
+      const r = m[c], x = C[c], ledger = financialLedger(r, x.cost);
       return `<tr${c === 'PL' ? ' class="hl"' : ''}><th><a href="${href(countryPath(c))}">${x.name}</a></th><td class="n">${money(r.pool, 0)}</td>`
-        + r.rev.map(v => `<td class="n">${fmt(v)}</td>`).join('')
-        + `<td class="n">${x.cost.map(v => v.toFixed(1)).join(' / ')}</td><td class="n">${fmt(r.con[2])}</td><td class="n">${r.be.toFixed(1)}%</td></tr>`;
+        + ledger.revenue.map(v => `<td class="n">${ledgerValue(v)}</td>`).join('')
+        + `<td class="n">${ledger.cost.map(ledgerValue).join(' / ')}</td><td class="n">${ledgerValue(ledger.contribution[2])}</td><td class="n">${r.be.toFixed(2)}%</td><td class="n">${r.be3.toFixed(2)}%</td></tr>`;
     }).join('');
 
     const positive = ORDER.filter(c => m[c].cum > 0).map(c => C[c].name);
@@ -103,9 +115,10 @@ export function initFinancials() {
       : 'No market is positive over 3 years at these settings.';
   }
 
-  set(BASE);
-  [sFee, sK, sShare].forEach(s => s.addEventListener('input', render));
-  $('resetFin').addEventListener('click', () => { set(BASE); render(); });
+  $('finRounding').textContent = LEDGER_NOTE;
+  set(readScenario('fin', BASE, inputs));
+  [sFee, sK, sShare].forEach(s => s.addEventListener('input', () => { render(); updateURL(); }));
+  $('resetFin').addEventListener('click', () => { set(BASE); render(); updateURL(); });
   render();
 }
 
@@ -116,26 +129,32 @@ export function initScorecard() {
     + scores.map(s => `<td class="n">${s}</td>`).join('') + '</tr>'
   ).join('') + `<tr class="hl"><th>Weighted score</th><td></td>${ORDER.map(c => `<td class="n"><b id="tot-${c}"></b></td>`).join('')}</tr>`;
 
+  const defaults = Object.fromEntries(DIM.map(([k, , w]) => [k, w]));
+  const inputs = Object.fromEntries(DIM.map(([k]) => [k, $('w-' + k)]));
+  const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
+  const updateURL = scenarioControls($('scoreActions'), 'score', values, defaults);
   const set = ws => DIM.forEach(([k], i) => { $('w-' + k).value = ws[i]; });
   function render() {
     const ws = DIM.map(([k]) => +$('w-' + k).value);
     const sum = ws.reduce((a, b) => a + b, 0);
-    DIM.forEach(([k], i) => { $('ow-' + k).textContent = (sum ? Math.round(ws[i] / sum * 100) : 0) + '%'; });
+    const shown = displayedWeights(ws);
+    DIM.forEach(([k], i) => { $('ow-' + k).textContent = shown[i].toFixed(1) + '%'; });
     const ranked = weightedScores(ws);
     ranked.forEach(r => { $('tot-' + r.code).textContent = r.score.toFixed(2); });
     barRows($('rankChart'), ranked.map((r, i) => ({
-      key: r.code, rank: i + 1, label: C[r.code].name, v: r.score, hi: r.code === 'PL',
+      key: r.code, rank: sum ? i + 1 : null, label: C[r.code].name, v: r.score, hi: r.code === 'PL',
       tip: () => `<b>${C[r.code].name}</b><br>Weighted score ${r.score.toFixed(2)} of 5`,
     })), {min: 0, max: 5, show: v => v.toFixed(2)});
     const [first, second] = ranked;
     $('rankNote').textContent = sum
-      ? `${C[first.code].name} ranks first, ${(first.score - second.score).toFixed(2)} points ahead of ${C[second.code].name}.`
+      ? (Math.abs(first.score - second.score) < 1e-10 ? `${ranked.filter(r => Math.abs(r.score - first.score) < 1e-10).map(r => C[r.code].name).join(' and ')} tie for first at ${first.score.toFixed(2)}.` : `${C[first.code].name} ranks first, ${(first.score - second.score).toFixed(2)} points ahead of ${C[second.code].name}.`)
       : 'Set at least one weight above zero to rank the markets.';
   }
 
-  set(baseWeights());
-  DIM.forEach(([k]) => $('w-' + k).addEventListener('input', render));
-  $('resetW').addEventListener('click', () => { set(baseWeights()); render(); });
+  const initial = readScenario('score', defaults, inputs);
+  set(DIM.map(([k]) => initial[k]));
+  DIM.forEach(([k]) => $('w-' + k).addEventListener('input', () => { render(); updateURL(); }));
+  $('resetW').addEventListener('click', () => { set(baseWeights()); render(); updateURL(); });
   render();
 }
 
@@ -185,11 +204,17 @@ export function renderTriggers(host, code) {
 
 /* ---------- Method: verification log and sources ---------- */
 export function renderMethod() {
+  const model = computeAll(BASE);
+  $('numericAudit').tBodies[0].innerHTML = ORDER.map(code => {
+    const r = model[code];
+    return `<tr><th scope="row">${C[code].name}</th><td class="n">${money(r.pool, 2)}</td><td class="n">${money(r.cum, 2)}</td><td class="n">${r.be.toFixed(2)}%</td><td class="n">${r.be3.toFixed(2)}%</td></tr>`;
+  }).join('');
+  $('auditNotes').innerHTML = AUDIT_NOTES.map(note => `<li>${esc(note)}</li>`).join('');
   // The last column holds the status chip markup from data.js, so it is not escaped.
   $('vlog').tBodies[0].innerHTML = VLOG.map(([claim, value, source, how, result]) =>
     `<tr><th class="wrap">${esc(claim)}</th><td>${esc(value)}</td><td>${esc(source)}</td><td>${esc(how)}</td><td>${result}</td></tr>`
   ).join('');
   $('srcList').innerHTML = SRC.filter(s => s[2]).map(([n, title, url]) =>
-    `<li id="s${n}"><span class="sn">[${n}]</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`
+    `<li id="s${n}"><span class="sn">[${n}]</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a><small class="source-review">${esc(SOURCE_REVIEW[n] || SOURCE_REVIEW_DEFAULT)}</small></li>`
   ).join('');
 }
