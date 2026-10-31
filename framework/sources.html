@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
-<script type="module" src="../js/main.js"></script>
+<script type="module" src="../js/main.js" blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="sources" data-root="../">
 <a class="skip" href="#main">Skip to content</a>
@@ -33,10 +34,10 @@
 
 <section id="method" class="g">
   <div class="in">
-    <div class="ex">
-      <div class="ex-h"><span class="label">Verification log</span><span class="ex-t">What was checked, and what changed in this pass</span></div>
+    <details class="ex log">
+      <summary><span class="ex-h"><span class="label">Verification log</span><span class="ex-t"><span data-k="n-vlog"></span> claims checked against their sources, with corrections</span></span></summary>
       <div class="tscroll" tabindex="0" role="region" aria-label="Verification log"><table class="wide" id="vlog"><thead><tr><th>Claim</th><th>Value used</th><th>Source</th><th>How read</th><th>Result</th></tr></thead><tbody></tbody></table></div>
-    </div>
+    </details>
     <div class="ex">
       <div class="ex-h"><span class="label">Sources</span><span class="ex-t">Numbered sources cited in the case</span></div>
       <ol class="srcs" id="srcList"></ol>

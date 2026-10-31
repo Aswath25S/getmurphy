@@ -59,7 +59,7 @@ nav.links a.on{color:var(--ink);background:var(--panel)}
 
 /* ---------- type ---------- */
 h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.035em;text-wrap:balance;color:var(--ink)}
-h1{font-size:clamp(42px,6.4vw,80px);line-height:1.02}
+h1{font-size:clamp(36px,5vw,62px);line-height:1.04}
 h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06}
 h3{font-size:clamp(22px,2.2vw,28px);line-height:1.15;letter-spacing:-.025em}
 p{margin:0}
@@ -79,7 +79,8 @@ section{padding-block:clamp(56px,8vw,112px) 0;scroll-margin-top:120px}
 .csec{padding-top:clamp(48px,6vw,80px)}
 .head{display:grid;gap:18px;margin-bottom:40px}
 .panel{background:var(--panel);border-radius:20px;padding:clamp(24px,4.5vw,56px)}
-.stack{display:grid;gap:24px;margin:0}
+.stack{display:grid;gap:24px}
+figure{margin:0}
 
 /* ---------- hero ---------- */
 main > section:first-child{padding-top:0}
@@ -329,6 +330,23 @@ input[type=range]{width:100%;accent-color:var(--green);cursor:pointer}
 footer{margin-top:clamp(56px,8vw,112px);background:var(--green);color:var(--on-green-2);font-size:14.5px}
 footer .in{padding-block:36px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 footer b{color:var(--on-green);font-weight:600}
+
+/* ---------- page transitions ---------- */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+header.top{view-transition-name:site-header}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
+/* Reserve the header's space until main.js fills it, so nothing jumps where render-blocking isn't supported. */
+#siteHeader:empty{height:114px}
+
+/* ---------- collapsible verification log ---------- */
+details.log > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+details.log > summary::-webkit-details-marker{display:none}
+details.log > summary::after{content:"Show";flex:none;font-size:14.5px;font-weight:500;border:1px solid var(--rule);border-radius:10px;padding:7px 14px;color:var(--ink)}
+details.log[open] > summary::after{content:"Hide"}
+details.log > summary:hover::after{border-color:var(--ink-2)}
+details.log[open] > summary{margin-bottom:18px}
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion:reduce){
