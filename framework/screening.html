@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Country Screen · Murphy AI Market Entry Case Study</title>
+<meta name="description" content="How 24 countries became four: the long list, three knock-outs, a two-stage score, a country-by-country calculation and a live stress test.">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Country Screen · Murphy AI Market Entry Case Study">
+<meta property="og:description" content="How 24 countries became four: the long list, three knock-outs, a two-stage score, a country-by-country calculation and a live stress test.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%232A4B3A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../css/styles.css">
+<script type="module" src="../js/main.js" blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="screening" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="siteHeader"></header>
+
+
+<main id="main">
+<nav class="subnav g" aria-label="On this page"><ol class="in">
+  <li><a href="#overview">Overview</a></li><li><a href="#longlist">Long list</a></li><li><a href="#knockouts">Knock-outs</a></li><li><a href="#stage1">Stage 1</a></li><li><a href="#stage2">Stage 2</a></li><li><a href="#stress">Stress test</a></li><li><a href="#method">Method</a></li>
+  <li class="sep" aria-hidden="true"></li><li><a class="back" href="../">Back to the case ↗</a></li>
+</ol></nav>
+
+<!-- OVERVIEW -->
+<section id="overview" class="g">
+  <div class="in panel page-hero">
+    <span class="label">Country screen · Murphy AI · October 2026</span>
+    <h1 class="ph1">How 24 countries became four.</h1>
+    <p class="lede">Before comparing markets in depth, I screened every sizeable consumer-credit market Murphy doesn't serve yet that sits next to something Murphy already has. Three knock-outs removed nine. A score that is half market attractiveness and half Murphy's ability to win cut the rest to nine, and a second pass on national consumer-credit data picked four: Poland, Colombia, Austria and Saudi Arabia.</p>
+    <div class="kpis">
+      <div class="kpi"><b data-k="n-long"></b><span>countries on the long list</span></div>
+      <div class="kpi"><b data-k="n-ko"></b><span>knocked out before any scoring</span></div>
+      <div class="kpi"><b class="dark" data-k="n-top"></b><span>re-tested on national consumer-credit data</span></div>
+      <div class="kpi"><b class="dark" data-k="n-short"></b><span>shortlisted: <span data-k="short-names"></span>, with <span data-k="runner-up"></span> as runner-up</span></div>
+    </div>
+    <figure class="ex">
+      <div class="ex-h"><span class="label">Exhibit S1</span><span class="ex-t">The funnel: from 24 countries to 4</span></div>
+      <div class="flow f4" id="funnel"></div>
+    </figure>
+    <div class="callout"><strong>The stage-1 rank is not the final rank.</strong> Denmark and Ireland rank third and fourth on household debt, which is mostly mortgages (Danish housing debt DKK 2,076bn [83] against DKK 122bn of consumer credit [74]). On consumer credit alone they finish seventh and fifth.</div>
+  </div>
+</section>
+
+<!-- LONG LIST -->
+<section id="longlist" class="g">
+  <div class="in">
+    <div class="head"><span class="label">01 · Long list</span><h2>Every candidate sits next to something Murphy already has</h2>
+      <div class="prose"><p>A country gets onto the long list in one of three ways. It borders a live Murphy market [1]. A Murphy client [2] lends there: Santander or BBVA through a local consumer unit, or Revolut through its loans [61]. Or it is a large emerging market worth testing. Murphy's existing 14 markets are excluded.</p></div></div>
+    <figure class="ex">
+      <div class="ex-h"><span class="label">Exhibit S2</span><span class="ex-t">The long list: 24 countries by region. Select one to see its calculation.</span></div>
+      <div class="regions" id="longList"></div>
+      <div class="legend mk-legend" id="listLegend"></div>
+      <p class="src">Regions are geography. The marker shows why a country is on the list, read from its ability-to-win points in Exhibit S4: a border with a live Murphy market [1], a Murphy client lending there [61], or neither (a large market).</p>
+    </figure>
+  </div>
+</section>
+
+<!-- KNOCK-OUTS -->
+<section id="knockouts" class="g">
+  <div class="in panel">
+    <div class="head"><span class="label">02 · Knock-outs</span><h2>Three knock-outs remove nine countries before any scoring</h2></div>
+    <figure class="stack">
+      <div class="ex-h"><span class="label">Exhibit S3</span><span class="ex-t">The three knock-outs, applied in order, and the countries they removed</span></div>
+      <div class="kos" id="koCards"></div>
+      <p class="src plain">Assumption: the thresholds are mine. Household debt is IMF data [55][56]. NPL ratios and dates are from CEIC's cross-country table [58]; data points from 2023 or earlier (Norway 2022, New Zealand 2017, Switzerland 2023) are flagged as old.</p>
+    </figure>
+  </div>
+</section>
+
+<!-- STAGE 1 -->
+<section id="stage1" class="g">
+  <div class="in">
+    <div class="head"><span class="label">03 · Stage 1</span><h2>Stage 1 scores the remaining 15 half on attractiveness and half on Murphy's ability to win</h2></div>
+    <div class="fcards">
+      <div class="formula"><span class="label">Attractiveness</span><p>Household debt [55][56] × bank NPL [58][59][60] × price index (√ GDP per capita ÷ Poland's [57], capped at 1.5), log-scaled 0–1 across the survivors.</p></div>
+      <div class="formula"><span class="label">Ability to win, of 8</span><p>Language Murphy already speaks [1] (0–2) + EU rules Murphy already runs (0–2) + a client that lends there (2 = Santander or BBVA consumer unit [10][31][62][63][66][81][82], 1 = Revolut [61]) + a border with a live Murphy market (0 or 2) [1].</p></div>
+    </div>
+    <div class="stack">
+      <figure class="ex">
+        <div class="ex-h"><span class="label">Exhibit S4</span><span class="ex-t">Stage 1 for all 24 countries. Select a column to sort, or a country to see its calculation.</span></div>
+        <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit S4 stage-1 table"><table class="wide s1table" id="s1Table"><thead></thead><tbody></tbody></table></div>
+        <div class="hlg" id="hvLegend"></div>
+        <p class="src">Household debt = % of GDP [55] × GDP [56]. Bank NPL from CEIC [58], except Greece (NPE ratio) [59] and Turkey [60]. Price index from GDP per capita [57]. Score = ½ × attractiveness + ½ × ability ÷ 8. "After stage 2" is the result in Exhibit S6. <strong>Assumptions</strong> (mine): the thresholds, the 50/50 split and the ability points.</p>
+      </figure>
+      <div class="ex drill" id="drill" tabindex="-1" role="region" aria-labelledby="drill-t" hidden></div>
+      <figure class="ex">
+        <div class="ex-h"><span class="label">Exhibit S5</span><span class="ex-t">Stage-1 score for the 15 survivors</span></div>
+        <div class="cmp" id="s1Bars"></div>
+        <div class="legend"><span><i class="hi"></i>Final shortlist</span><span><i></i>Other survivors</span></div>
+        <p class="src">Score out of 1, from Exhibit S4. Colour marks the four that are shortlisted after stage 2, not the stage-1 rank.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 2 -->
+<section id="stage2" class="g">
+  <div class="in panel">
+    <div class="head"><span class="label">04 · Stage 2</span><h2>On consumer credit alone, Poland and Colombia lead, and Austria and Saudi Arabia take the last two places</h2>
+      <div class="prose"><p>Household debt counts mortgages, which Murphy doesn't collect. So the top nine are re-tested on each country's consumer-credit book and its best consumer delinquency figure, through the same fee-pool model as the main case (<a href="market.html">Exhibit 5</a> there).</p></div></div>
+    <div class="stack">
+      <figure class="ex">
+        <div class="ex-h"><span class="label">Exhibit S6</span><span class="ex-t">Stage 2: the top nine re-tested on consumer credit</span></div>
+        <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit S6 stage-2 table"><table class="wide s2table">
+        <thead><tr><th><span class="sr">Country</span></th><th class="n">Stage-1 rank</th><th>Consumer book</th><th>Delinquency signal</th><th class="n">Price</th><th class="n">Fee pool / yr</th><th class="n">Ability</th><th class="n">Score</th><th>Result</th></tr></thead>
+        <tbody>
+<tr class="hl"><th>Poland</th><td class="n" data-s1rank="PL"></td><td>PLN 237.6bn<small>≈ $60bn · bank consumer loans, Jun 2026 [5]</small></td><td>5.1%<small>consumer stage 3, Jun 2026 [5]</small></td><td class="n">1.0</td><td class="n">$146M</td><td class="n">6 of 8</td><td class="n"><b>0.88</b></td><td><span class="chip ok">Shortlist</span></td></tr>
+<tr class="hl"><th>Colombia</th><td class="n" data-s1rank="CO"></td><td>COP 223.6tn<small>≈ $70bn · consumer loans, Mar 2026 [21]</small></td><td>4.9%<small>consumer past due, Aug 2026 [22]</small></td><td class="n">0.6</td><td class="n">$98M</td><td class="n">6 of 8</td><td class="n"><b>0.77</b></td><td><span class="chip ok">Shortlist</span></td></tr>
+<tr class="hl"><th>Austria</th><td class="n" data-s1rank="AT"></td><td>€18.8bn<small>≈ $21bn · bank consumer loans, Sep 2026 [64]</small></td><td>3.0%<small>all-loan NPL ratio, 2025 [65]</small><span class="flag">proxy</span></td><td class="n">1.5</td><td class="n">$45M</td><td class="n">8 of 8</td><td class="n"><b>0.70</b></td><td><span class="chip ok">Shortlist</span></td></tr>
+<tr class="hl"><th>Saudi Arabia</th><td class="n" data-s1rank="SA"></td><td>SAR 481.1bn<small>≈ $128bn · bank consumer loans, Q1 2026 [32]</small></td><td>0.9%<small>NPL, ten largest listed banks, Q1 2026 [33]</small></td><td class="n">1.1</td><td class="n">$60M</td><td class="n">4 of 8</td><td class="n"><b>0.52</b></td><td><span class="chip ok">Shortlist</span></td></tr>
+<tr><th>Ireland</th><td class="n" data-s1rank="IE"></td><td>€14.8bn<small>≈ $16bn · consumer credit, Aug 2026 [76]</small></td><td>2.0%<small>bank consumer NPL, Sep 2023 [75]</small><span class="flag">old</span></td><td class="n">1.5</td><td class="n">$23M</td><td class="n">7 of 8</td><td class="n"><b>0.47</b></td><td><span class="chip wait">Runner-up</span></td></tr>
+<tr><th>Greece</th><td class="n" data-s1rank="GR"></td><td>€8.8bn<small>≈ $10bn · consumer credit, Aug 2026 [77]</small></td><td>8.6%<small>household NPL (incl. mortgages), H1 2026 [78]</small></td><td class="n">1.0</td><td class="n">$40M</td><td class="n">4 of 8</td><td class="n"><b>0.42</b></td><td><span class="chip mute">Out</span></td></tr>
+<tr><th>Denmark</th><td class="n" data-s1rank="DK"></td><td>DKK 122.2bn<small>≈ $18bn · consumer lending, May 2026 [74]</small></td><td>1.6%<small>all-loan NPL ratio, Jun 2025 [58]</small><span class="flag">proxy</span></td><td class="n">1.5</td><td class="n">$21M</td><td class="n">6 of 8</td><td class="n"><b>0.38</b></td><td><span class="chip mute">Out</span></td></tr>
+<tr><th>Finland</th><td class="n" data-s1rank="FI"></td><td>€28.0bn<small>≈ $31bn · consumer credit, all lenders, Mar 2025 [79]</small><span class="flag">old</span></td><td>1.4%<small>all-loan NPL ratio, Sep 2025 [58]</small><span class="flag">proxy</span></td><td class="n">1.4</td><td class="n">$29M</td><td class="n">4 of 8</td><td class="n"><b>0.34</b></td><td><span class="chip mute">Out</span></td></tr>
+<tr><th>India</th><td class="n" data-s1rank="IN"></td><td>₹19.9 lakh cr<small>≈ $210bn · personal loans + cards, Mar 2026 [41]</small></td><td>1.7%<small>unsecured retail GNPA, Mar 2026 [42]</small></td><td class="n">0.3</td><td class="n">$51M</td><td class="n">1 of 8</td><td class="n"><b>0.29</b></td><td><span class="chip mute">Out</span></td></tr>
+
+        </tbody>
+      </table></div>
+        <p class="src">USD at October 2026 rates: EUR 1.1145 [72], DKK 7.4755 per EUR [73], INR 94.91 [54], and the other rates as in the main case. "Proxy" means an all-loan NPL ratio, used where no consumer-only figure is published (Austria, Denmark, Finland). "Old" marks Ireland's 2023 consumer NPL and Finland's March 2025 book. Score = ½ × attractiveness (fee pool, log-scaled across the nine) + ½ × ability ÷ 8.</p>
+      </figure>
+      <figure class="ex">
+        <div class="ex-h"><span class="label">Exhibit S7</span><span class="ex-t">How the ranks move from stage 1 to stage 2</span></div>
+        <div class="tscroll slope" tabindex="0" role="region" aria-label="Exhibit S7 slope chart" id="slope"></div>
+        <div class="legend"><span><i class="hi"></i>Final shortlist</span><span><i></i>Others in the top nine</span></div>
+        <p class="src">Ranks from Exhibits S4 and S6. Denmark and Ireland fall because most of their household debt is mortgages [83][74].</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- STRESS TEST -->
+<section id="stress" class="g">
+  <div class="in">
+    <div class="head"><span class="label">05 · Stress test</span><h2>Poland and Colombia survive every setting; the fourth place is the close call</h2></div>
+    <div class="stage">
+      <div class="app">
+        <div class="app-h"><b>Screen stress test</b><span class="chip ok" id="scrScen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Base case</span></span><span class="rt">Exhibit S8</span></div>
+        <div class="app-b">
+          <div class="controls">
+            <div class="ctl"><label for="sW">Attractiveness weight <output id="sWOut" for="sW"></output></label><input id="sW" type="range" min="20" max="80" step="10"><small>The rest of the score is ability to win (assumption).</small></div>
+            <div class="ctl"><label for="sDebt">Minimum household debt <output id="sDebtOut" for="sDebt"></output></label><input id="sDebt" type="range" min="20" max="80" step="10"><small>Knock-out K1 (assumption).</small></div>
+            <div class="ctl"><label for="sNPL">Minimum bank NPL <output id="sNPLOut" for="sNPL"></output></label><input id="sNPL" type="range" min="0.5" max="2" step="0.1"><small>Knock-out K2 (assumption).</small></div>
+          </div>
+          <div>
+            <span class="sub-t">Delinquency overrides for proxy or old figures</span>
+            <div class="controls c4">
+              <div class="ctl"><label for="oAT">Austria <output id="oATOut" for="oAT"></output></label><input id="oAT" type="range" min="0.5" max="6" step="0.1"></div>
+              <div class="ctl"><label for="oIE">Ireland <output id="oIEOut" for="oIE"></output></label><input id="oIE" type="range" min="0.5" max="6" step="0.1"></div>
+              <div class="ctl"><label for="oDK">Denmark <output id="oDKOut" for="oDK"></output></label><input id="oDK" type="range" min="0.5" max="6" step="0.1"></div>
+              <div class="ctl"><label for="oFI">Finland <output id="oFIOut" for="oFI"></output></label><input id="oFI" type="range" min="0.5" max="6" step="0.1"></div>
+            </div>
+          </div>
+          <div class="row"><div class="shortchips" id="scrShort" aria-live="polite"></div><button class="btn" id="resetScr" type="button">Reset to base case</button></div>
+          <p class="change" id="scrChange" aria-live="polite"></p>
+          <p class="note" id="scrNote"></p>
+          <span class="sub-t">Stage-2 score, re-sorted</span>
+          <div class="cmp" id="scrBars"></div>
+        </div>
+        <p class="src">Lowering a threshold can't bring back a knocked-out country that has no scoring data. A country without national data that reaches the top nine stays off the shortlist, and the note says so. The settings are the author's assumptions.</p>
+      </div>
+    </div>
+    <figure class="ex after">
+      <div class="ex-h"><span class="label">Exhibit S9</span><span class="ex-t">Break points: the changes that would alter the shortlist</span></div>
+      <div class="tscroll"><table id="breaks"><thead><tr><th>Change</th><th>What happens</th></tr></thead><tbody></tbody></table></div>
+      <p class="src">Thresholds come from re-running the screen in screen.js; the settings are the author's.</p>
+    </figure>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method" class="g">
+  <div class="in panel">
+    <div class="head"><span class="label">06 · Method &amp; limits</span><h2>What this screen can and can't tell you</h2></div>
+    <div class="stack">
+      <div class="ex">
+        <ul class="checks">
+          <li><span>Stage 1 uses comparable international data, so it is broad but crude: household debt includes mortgages.</span></li>
+          <li><span>Stage 2 uses each country's own data, so definitions differ (stage 3, past due, NPL, GNPA). Read the comparison directionally.</span></li>
+          <li><span>Austria, Denmark and Finland use an all-loan NPL as a proxy. Ireland's consumer NPL is from 2023, and Finland's book is from March 2025.</span></li>
+          <li><span>The thresholds, the 50/50 split and the ability points are judgement, and you can test them in Exhibit S8.</span></li>
+          <li><span>The screen ranks where to look; the main case decides where to go.</span></li>
+        </ul>
+      </div>
+      <details class="ex log">
+        <summary><span class="ex-h"><span class="label">Verification log, screen only</span><span class="ex-t">What was checked for the screen, and what changed</span></span></summary>
+        <div class="tscroll" tabindex="0" role="region" aria-label="Screen verification log"><table class="wide" id="screenLog"><thead><tr><th>Claim</th><th>Value used</th><th>Source</th><th>How read</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <div class="ex">
+        <div class="ex-h"><span class="label">Sources</span><span class="ex-t">Sources cited on this page, with their numbers from the <a href="sources.html">full list</a></span></div>
+        <ol class="srcs" id="srcList"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="g" id="siteFooter"></footer>
+<div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
+</body>
+</html>

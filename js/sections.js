@@ -22,7 +22,7 @@ export function renderVerdictBand(host) {
 
 export const verdictChip = c => `<span class="chip ${VERDICTS[c].chip}">${VERDICTS[c].go ? CHECK : ''}${VERDICTS[c].status}</span>`;
 
-/* ---------- Exhibit 2 and 3: market ---------- */
+/* ---------- Exhibits 4 and 5: market ---------- */
 export function renderMarketTable(tbody) {
   const cell = ([v, note]) => `<td>${v}<small>${note}</small></td>`;
   tbody.innerHTML = ORDER.map(c => {
@@ -38,7 +38,7 @@ export function renderPoolChart(host, m) {
   })), {min: 0, max: Math.max(...ORDER.map(c => m[c].pool)) * 1.05, show: v => money(v, 0)});
 }
 
-/* ---------- Exhibit 4: competition ---------- */
+/* ---------- Exhibit 6: competition ---------- */
 export function competitionCard(c, {withName = true} = {}) {
   const x = COMPETITION[c];
   const meter = [1, 2, 3, 4, 5].map(i => `<i${i <= x.intensity ? ' class="f"' : ''}></i>`).join('');
@@ -48,7 +48,7 @@ export function competitionCard(c, {withName = true} = {}) {
     + `<p class="ws"><b>Open space:</b> ${x.open}</p></article>`;
 }
 
-/* ---------- Exhibit 5: fit ---------- */
+/* ---------- Exhibit 7: fit ---------- */
 export function renderFitTable(tbody) {
   tbody.innerHTML = FIT.map(([dim, vals, notes]) =>
     `<tr><th>${esc(dim)}</th>${vals.map((v, i) => `<td><span class="hb">${harvey(v)}<span><span class="sr">${v} of 4. </span>${esc(notes[i])}</span></span></td>`).join('')}</tr>`
@@ -59,7 +59,7 @@ export function renderHarveyLegend(host) {
   host.innerHTML = ['None', 'Weak', 'Partial', 'Strong', 'Full'].map((name, v) => `<span class="hb">${harvey(v)}${name}</span>`).join('');
 }
 
-/* ---------- Exhibit 7: risks ---------- */
+/* ---------- Exhibit 9: risks ---------- */
 export function renderRisks(host, code) {
   const rows = code ? RISKS.filter(r => r[0] === C[code].name) : RISKS;
   host.classList.toggle('single', !!code);
@@ -69,7 +69,7 @@ export function renderRisks(host, code) {
   ).join('');
 }
 
-/* ---------- Exhibit 6: financial model (live) ---------- */
+/* ---------- Exhibit 8: financial model (live) ---------- */
 export function initFinancials() {
   const sFee = $('sFee'), sK = $('sK'), sShare = $('sShare');
   const set = ({fee, K, share}) => { sFee.value = fee; sK.value = K; sShare.value = share; };
@@ -109,7 +109,7 @@ export function initFinancials() {
   render();
 }
 
-/* ---------- Exhibit 8: scorecard (live) ---------- */
+/* ---------- Exhibit 10: scorecard (live) ---------- */
 export function initScorecard() {
   $('scoreTable').tBodies[0].innerHTML = DIM.map(([k, label, , scores]) =>
     `<tr><th>${esc(label)}</th><td class="n"><span class="wcell"><input type="range" id="w-${k}" min="0" max="50" step="5" aria-label="Weight for ${esc(label)}"><output id="ow-${k}" for="w-${k}"></output></span></td>`
@@ -139,7 +139,7 @@ export function initScorecard() {
   render();
 }
 
-/* ---------- Exhibit 9: plan tabs ---------- */
+/* ---------- Exhibit 11: plan tabs ---------- */
 export function buildPlan(tlist, phases) {
   tlist.innerHTML = PH.map(([when, name], i) =>
     `<li role="presentation"><button type="button" role="tab" id="tab-${i}" aria-controls="ph-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><small>${esc(when)}</small>${esc(name)}</button></li>`
@@ -177,7 +177,7 @@ export function nextCard(c) {
   return `<div class="cc"><span class="chip ${x.chip}">${x.label}</span><p class="sub2">${x.text}</p></div>`;
 }
 
-// Exhibit 10. With a country code, only the triggers that affect that market.
+// Exhibit 12. With a country code, only the triggers that affect that market.
 export function renderTriggers(host, code) {
   host.innerHTML = TRIGGERS.filter(([codes]) => !code || codes.includes(code))
     .map(([, text]) => `<li><span>${text}</span></li>`).join('');

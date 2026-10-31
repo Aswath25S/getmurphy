@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BASE, DIM} from '../js/data.js';
+import {BASE, DIM, C, ORDER, SCREEN1, SCREEN2} from '../js/data.js';
 import {computeAll, weightedScores, baseWeights, fitAverages, fmt, money, isBase} from '../js/model.js';
 
 const TOL = 0.05;
@@ -11,8 +11,8 @@ const near = (actual, expected, label) =>
 const EXPECTED = {
   PL: {pool: 145.5, rev: [1.46, 4.37, 7.28], con: [-0.58, 1.26, 3.09], cum: 3.77, be: 1.96},
   CO: {pool: 97.8, rev: [0.98, 2.93, 4.89], con: [-0.32, 0.85, 2.02], cum: 2.56, be: 2.04},
-  SA: {pool: 65.7, rev: [0.66, 1.97, 3.28], con: [-1.74, -1.02, -0.30], cum: -3.06, be: 5.66},
-  IN: {pool: 50.7, rev: [0.51, 1.52, 2.53], con: [-0.85, -0.44, -0.03], cum: -1.31, be: 5.07},
+  AT: {pool: 44.7, rev: [0.45, 1.34, 2.24], con: [-0.19, 0.34, 0.87], cum: 1.02, be: 2.23},
+  SA: {pool: 60.2, rev: [0.60, 1.81, 3.01], con: [-1.78, -1.14, -0.49], cum: -3.41, be: 6.17},
 };
 
 test('base case matches the table in 7.4', () => {
@@ -42,11 +42,11 @@ test('Poland cumulative contribution flips sign between 2.5% and 3% Y3 share', (
   near(computeAll({...BASE, share: 3}).PL.cum, 0.10, 'PL cum at share 3%');
 });
 
-test('base scorecard: PL 3.80, CO 3.25, SA 2.60, IN 2.15', () => {
+test('base scorecard: PL 3.80, AT 3.30, CO 3.25, SA 2.60', () => {
   const s = weightedScores(baseWeights());
-  assert.deepEqual(s.map(r => r.code), ['PL', 'CO', 'SA', 'IN']);
-  [3.80, 3.25, 2.60, 2.15].forEach((v, i) => near(s[i].score, v, `${s[i].code} score`));
-  near(s[0].score - s[1].score, 0.55, 'PL lead over CO');
+  assert.deepEqual(s.map(r => r.code), ['PL', 'AT', 'CO', 'SA']);
+  [3.80, 3.30, 3.25, 2.60].forEach((v, i) => near(s[i].score, v, `${s[i].code} score`));
+  near(s[0].score - s[1].score, 0.50, 'PL lead over AT');
 });
 
 test('weights are normalised, so scaling them changes nothing', () => {
@@ -59,13 +59,18 @@ test('competition-only weighting puts Saudi Arabia first', () => {
   assert.equal(weightedScores(w)[0].code, 'SA');
 });
 
+test('fit-only weighting puts Austria first', () => {
+  const w = DIM.map(d => (d[0] === 'fit' ? 50 : 0));
+  assert.equal(weightedScores(w)[0].code, 'AT');
+});
+
 test('all-zero weights do not divide by zero', () => {
   const s = weightedScores(DIM.map(() => 0));
   s.forEach(r => assert.equal(r.score, 0));
 });
 
-test('fit averages are 3.4, 3.4, 2.6, 0.6', () => {
-  fitAverages().forEach((v, i) => near(v, [3.4, 3.4, 2.6, 0.6][i], `fit ${i}`));
+test('fit averages are 3.4, 3.4, 3.8, 2.6', () => {
+  fitAverages().forEach((v, i) => near(v, [3.4, 3.4, 3.8, 2.6][i], `fit ${i}`));
 });
 
 test('isBase recognises the default sliders only', () => {
@@ -80,4 +85,17 @@ test('display helpers use a true minus and never show −0.0', () => {
   assert.equal(money(-3.06), '−$3.1M');
   assert.equal(money(-0.01), '$0.0M');
   assert.equal(money(146, 0), '$146M');
+});
+
+test('screen: 24 countries, 15 scored + 9 knocked out, top nine re-tested', () => {
+  assert.equal(SCREEN1.rank.length, 15);
+  assert.equal(Object.keys(SCREEN1.ko).length, 9);
+  assert.equal(SCREEN2.rank.length, 9);
+  assert.deepEqual(SCREEN2.rank.slice(0, 4).sort(), [...ORDER].sort(), 'stage-2 top four is the shortlist');
+});
+
+test('stage-2 fee pools match the model for the shortlist', () => {
+  const m = computeAll(BASE);
+  ORDER.forEach(c => near(m[c].pool, SCREEN2.res[c].pool, `${c} pool`));
+  ORDER.forEach(c => near(C[c].book / 1e9, SCREEN2.res[c].book, `${c} book $bn`));
 });

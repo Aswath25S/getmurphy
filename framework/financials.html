@@ -25,9 +25,9 @@
 <main id="main">
 <section class="g">
   <div class="in panel page-hero">
-    <span class="label">05 · Financials · weight <span data-k="w-finance"></span>%</span>
-    <h1 class="ph1">Poland and Colombia both pay back inside three years. Saudi Arabia and India don't.</h1>
-    <div class="prose"><p>Every market gets the same ramp: a fifth of the year-3 share in year 1, three-fifths in year 2. Revenue is a success fee on money collected, which is how Murphy charges [4]. Contribution is revenue at a <span data-k="gm"></span>% gross margin minus a local entry team. The number to watch is the <strong>break-even share</strong>, the slice of the pool needed to pay for the team. Poland and Colombia both need about 2%. Saudi Arabia needs nearly 6%.</p></div>
+    <span class="label">06 · Financials · weight <span data-k="w-finance"></span>%</span>
+    <h1 class="ph1">Poland, Colombia and Austria pay back inside three years. Saudi Arabia doesn't.</h1>
+    <div class="prose"><p>Every market gets the same ramp: a fifth of the year-3 share in year 1, three-fifths in year 2. Revenue is a success fee on money collected, which is how Murphy charges [4]. Contribution is revenue at a <span data-k="gm"></span>% gross margin minus a local entry team. The number to watch is the <strong>break-even share</strong>, the slice of the pool needed to pay for the team. Poland and Colombia both need about 2%, and Austria a little more. Saudi Arabia needs over 6%.</p></div>
   </div>
 </section>
 
@@ -35,7 +35,7 @@
   <div class="in">
     <div class="stage">
       <div class="app">
-        <div class="app-h"><b>Entry economics</b><span class="chip ok" id="scen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Base case</span></span><span class="rt">Exhibit 6 · Years 1–3, $M</span></div>
+        <div class="app-h"><b>Entry economics</b><span class="chip ok" id="scen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Base case</span></span><span class="rt">Exhibit 8 · Years 1–3, $M</span></div>
         <div class="app-b">
           <div class="controls">
             <div class="ctl"><label for="sFee">Success fee on collected <output id="oFee" for="sFee"></output></label><input id="sFee" type="range" min="1" max="6" step="0.5"><small>In Germany, agencies keep 10–35% of what they collect [51]. Murphy says it costs 60% less than agencies and in-house teams [1].</small></div>
@@ -46,10 +46,10 @@
           <span class="sub-t">Cumulative contribution, years 1–3</span>
           <div class="cmp" id="cumChart"></div>
         </div>
-        <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 6 profit and loss table"><table class="wide" id="finTable">
+        <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 8 profit and loss table"><table class="wide" id="finTable">
           <thead><tr><th><span class="sr">Country</span></th><th class="n">Fee pool / yr</th><th class="n">Rev Y1</th><th class="n">Rev Y2</th><th class="n">Rev Y3</th><th class="n">Entry cost Y1–Y3</th><th class="n">Contrib. Y3</th><th class="n">Break-even share</th></tr></thead>
           <tbody></tbody></table></div>
-        <p class="src">Assumptions (mine, not Murphy data): entry cost per year ($M) covers a country lead, sales, deployment engineers, compliance and language tuning. Poland <span data-k="cost-PL"></span> (Warsaw team); Colombia <span data-k="cost-CO"></span> (run from Mexico); Saudi Arabia <span data-k="cost-SA"></span> (local entity, Saudi hires); India <span data-k="cost-IN"></span>. The <span data-k="gm"></span>% gross margin covers telephony and model inference. Fee pools come from <a href="market.html">Exhibit 3</a>.</p>
+        <p class="src">Assumptions (mine, not Murphy data): entry cost per year ($M) covers a country lead, sales, deployment engineers, compliance and language tuning. Poland <span data-k="cost-PL"></span> (Warsaw team); Colombia <span data-k="cost-CO"></span> (run from Mexico); Austria <span data-k="cost-AT"></span> (served by the German team plus one Vienna account lead); Saudi Arabia <span data-k="cost-SA"></span> (local entity, Saudi hires). The <span data-k="gm"></span>% gross margin covers telephony and model inference. Fee pools come from <a href="market.html">Exhibit 5</a>.</p>
       </div>
     </div>
   </div>

@@ -1,5 +1,5 @@
 // site.js: shared page chrome (header, footer, pager), helpers, and the fixed model values quoted in the copy.
-import {C, ORDER, BASE, CURE, GM, DIM, VLOG, SRC, RISKS} from './data.js';
+import {C, ORDER, BASE, CURE, GM, DIM, VLOG, SRC, RISKS, SCREEN1, SCREEN2} from './data.js';
 import {computeAll, computeCountry, weightedScores, baseWeights, fitAverages, money} from './model.js';
 import {SLUG, COMPETITION} from './content.js';
 
@@ -16,20 +16,21 @@ export const href = path => ROOT + path;
 // The framework, in reading order. n is the section number used in labels; w is the DIM key of its weight.
 export const PAGES = [
   {id: 'approach', n: '01', nav: 'Approach', title: 'Approach', path: 'framework/approach.html'},
-  {id: 'market', n: '02', nav: 'Market', title: 'Market', path: 'framework/market.html', w: 'market'},
-  {id: 'competition', n: '03', nav: 'Competition', title: 'Competition', path: 'framework/competition.html', w: 'competition'},
-  {id: 'fit', n: '04', nav: 'Fit', title: 'Company fit', path: 'framework/fit.html', w: 'fit'},
-  {id: 'financials', n: '05', nav: 'Financials', title: 'Financials', path: 'framework/financials.html', w: 'finance'},
-  {id: 'risks', n: '06', nav: 'Risks', title: 'Risks', path: 'framework/risks.html', w: 'risk'},
-  {id: 'scorecard', n: '07', nav: 'Scorecard', title: 'Scorecard', path: 'framework/scorecard.html'},
-  {id: 'plan', n: '08', nav: 'Plan', title: 'Entry plan', path: 'framework/plan.html'},
-  {id: 'sources', n: '09', nav: 'Sources', title: 'Method & sources', path: 'framework/sources.html'},
+  {id: 'screen', n: '02', nav: 'Screen', title: 'Screen', path: 'framework/screen.html'},
+  {id: 'market', n: '03', nav: 'Market', title: 'Market', path: 'framework/market.html', w: 'market'},
+  {id: 'competition', n: '04', nav: 'Competition', title: 'Competition', path: 'framework/competition.html', w: 'competition'},
+  {id: 'fit', n: '05', nav: 'Fit', title: 'Company fit', path: 'framework/fit.html', w: 'fit'},
+  {id: 'financials', n: '06', nav: 'Financials', title: 'Financials', path: 'framework/financials.html', w: 'finance'},
+  {id: 'risks', n: '07', nav: 'Risks', title: 'Risks', path: 'framework/risks.html', w: 'risk'},
+  {id: 'scorecard', n: '08', nav: 'Scorecard', title: 'Scorecard', path: 'framework/scorecard.html'},
+  {id: 'plan', n: '09', nav: 'Plan', title: 'Entry plan', path: 'framework/plan.html'},
+  {id: 'sources', n: '10', nav: 'Sources', title: 'Method & sources', path: 'framework/sources.html'},
 ];
 export const countryPath = code => `countries/${SLUG[code]}.html`;
 
 /* ---------- header and footer ---------- */
 export function renderChrome() {
-  const active = PAGE === 'country' ? 'countries' : PAGE;
+  const active = {country: 'countries', screening: 'screen'}[PAGE] || PAGE;
   const link = (id, label, path) =>
     `<li><a href="${href(path)}"${id === active ? ' class="on" aria-current="page"' : ''}>${label}</a></li>`;
   const framework = PAGES.filter(p => p.id !== 'sources');
@@ -51,7 +52,8 @@ export function renderChrome() {
   if (on && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.parentElement.offsetLeft - 16;
 
   $('siteFooter').innerHTML = `<div class="in"><span><b>Market Entry Case Study</b> · An independent case study written for a Founder's Associate application.</span>`
-    + `<span>Not affiliated with or endorsed by Murphy. Data checked against sources on 30 October 2026.</span></div>`;
+    + `<a href="${href('framework/screening.html')}">Full country screen ↗</a>`
+    + `<span>Not affiliated with or endorsed by Murphy. Data checked against sources on 30–31 October 2026.</span></div>`;
 }
 
 // Previous / next links at the foot of each framework page.
@@ -67,12 +69,14 @@ export function renderPager() {
 }
 
 /* ---------- citations ---------- */
-// Turn every plain-text "[n]" inside <main> into a link to source n on the sources page.
-export function linkCitations() {
+// Turn every plain-text "[n]" under root into a link to source n: the page's own list when it has one,
+// otherwise the sources page.
+export function linkCitations(root = $('main')) {
   const known = new Set(SRC.map(s => s[0]));
-  const base = PAGE === 'sources' ? '' : href('framework/sources.html');
-  const walker = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT, {
-    acceptNode: n => /\[\d+\]/.test(n.nodeValue) && !n.parentElement.closest('a, #srcList')
+  const base = $('srcList') ? '' : href('framework/sources.html');
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    // Skip text that is already a link, the source list itself, and visually hidden text (no invisible tab stops).
+    acceptNode: n => /\[\d+\]/.test(n.nodeValue) && !n.parentElement.closest('a, #srcList, .sr')
       ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
   });
   const nodes = [];
@@ -119,4 +123,7 @@ export function renderStaticValues() {
   setK('n-src', SRC.length);
   setK('n-vlog', VLOG.length);
   setK('n-risks', RISKS.length);
+  setK('n-screen', SCREEN1.rank.length + Object.keys(SCREEN1.ko).length);
+  setK('n-stage1', SCREEN1.rank.length);
+  setK('n-stage2', SCREEN2.rank.length);
 }

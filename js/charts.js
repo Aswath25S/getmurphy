@@ -15,6 +15,27 @@ function placeTip(e) {
   tip.style.top = Math.max(8, y) + scrollY + 'px';
 }
 
+// Hidden tooltips go back to the corner, so a stale position can't widen the page after a resize.
+function hideTip() {
+  if (!tip) return;
+  tip.style.opacity = 0;
+  tip.style.left = tip.style.top = '0px';
+}
+
+// Tooltip for any element, on hover and on keyboard focus.
+export function attachTip(el, fn) {
+  const show = html => { if (!tip) return; tip.innerHTML = html; tip.style.opacity = 1; };
+  const hide = hideTip;
+  el.addEventListener('mousemove', e => { show(fn()); placeTip(e); });
+  el.addEventListener('mouseleave', hide);
+  el.addEventListener('focus', () => {
+    show(fn());
+    const r = el.getBoundingClientRect();
+    placeTip({clientX: r.left, clientY: r.bottom - 6});
+  });
+  el.addEventListener('blur', hide);
+}
+
 function bindTip(el) {
   el.addEventListener('mousemove', e => {
     if (!tip || !el._tip) return;
@@ -22,7 +43,7 @@ function bindTip(el) {
     tip.style.opacity = 1;
     placeTip(e);
   });
-  el.addEventListener('mouseleave', () => { if (tip) tip.style.opacity = 0; });
+  el.addEventListener('mouseleave', hideTip);
 }
 
 function makeRow() {
@@ -60,6 +81,9 @@ export function barRows(host, items, {min, max, show}) {
     r.el._tip = it.tip || null;
     host.appendChild(r.el);  // appending an existing node moves it, which keeps the rank order
   });
+  // Drop rows whose key is no longer in the list (e.g. a country that left the stage-2 set).
+  const keep = new Set(items.map(it => it.key));
+  rows.forEach((r, key) => { if (!keep.has(key)) { r.el.remove(); rows.delete(key); } });
 }
 
 // Harvey ball, 0–4 quarters. The fills are the only literal colours allowed outside the tokens (spec 4.1).
