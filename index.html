@@ -16,7 +16,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 <script type="module" src="js/main.js"></script>
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script>
+// While the fade between pages runs, Chrome sends every click to <html>, so a link clicked mid-fade does nothing.
+// Catch that click, end the fade at once, and pass the click on to whatever is under the pointer.
+addEventListener('pagereveal', e => {
+  const t = e.viewTransition;
+  if (!t) return;
+  const relay = ev => {
+    if (ev.target !== document.documentElement) return;
+    t.skipTransition();
+    t.finished.finally(() => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('a, button, summary, label, input')?.click());
+  };
+  addEventListener('click', relay, true);
+  t.finished.finally(() => removeEventListener('click', relay, true));
+}, {once: true});
+</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="home" data-root="">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +49,7 @@
       <div class="kpi"><b>$<span data-k="pool-PL"></span>M</b><span>what lenders in Poland would pay each year to recover overdue consumer loans in the first 90 days (my estimate, the "fee pool")</span></div>
       <div class="kpi"><b><span data-k="be-PL"></span>%</b><span>of that money Murphy must win to cover the cost of a Polish team (about 1 in every 50 dollars)</span></div>
       <div class="kpi"><b class="dark" data-k="cum-PL"></b><span>Murphy's net gain from Poland over the first three years, after paying the Polish team (base case)</span></div>
-      <div class="kpi"><b class="dark" data-k="score-PL"></b><span>Poland's overall score out of 5, the highest of the four</span></div>
+      <div class="kpi"><b class="dark">$<span data-k="rev3-PL"></span>M</b><span>Murphy's yearly revenue from Poland by year 3, at <span data-k="share-base"></span>% of the fee pool (base case)</span></div>
     </div>
     <div class="btns"><a class="cta" href="framework/financials.html">Explore the model</a><a class="btn2" href="countries/index.html">Read a country case</a></div>
   </div>

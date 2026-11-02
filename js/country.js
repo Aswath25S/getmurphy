@@ -38,7 +38,7 @@ export function renderCountry(code, host) {
     + ORDER.map(c => `<a href="${SLUG[c]}.html"${c === code ? ' aria-current="page"' : ''}>${C[c].name}</a>`).join('')
     + `</nav>`;
 
-  const hero = `<section class="g"><div class="in panel hero">${switcher}`
+  const hero = `<section class="g"><div class="in panel hero country-hero"><a class="backlink" href="index.html">← All countries</a>${switcher}`
     + `<span class="label">Country case · ${x.name}</span>${verdictChip(code)}`
     + `<h1 class="ph1">${x.name}: ${v.one.replace(/\.$/, '').replace(/^./, s => s.toLowerCase())}.</h1>`
     + `<p class="lede">${v.body}</p>`

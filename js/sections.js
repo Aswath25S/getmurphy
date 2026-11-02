@@ -94,7 +94,7 @@ export function initFinancials() {
   function render() {
     const params = {fee: +sFee.value, K: +sK.value, share: +sShare.value};
     $('oFee').textContent = params.fee.toFixed(1) + '%';
-    $('oK').textContent = String(+params.K.toFixed(2)) + '×';
+    $('oK').textContent = String(+params.K.toFixed(2)) + '× bad loans';
     $('oShare').textContent = params.share + '%';
     $('scen').lastElementChild.textContent = isBase(params) ? 'Base case' : 'Custom scenario';
 

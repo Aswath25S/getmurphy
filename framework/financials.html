@@ -16,7 +16,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
 <script type="module" src="../js/main.js"></script>
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script>
+// While the fade between pages runs, Chrome sends every click to <html>, so a link clicked mid-fade does nothing.
+// Catch that click, end the fade at once, and pass the click on to whatever is under the pointer.
+addEventListener('pagereveal', e => {
+  const t = e.viewTransition;
+  if (!t) return;
+  const relay = ev => {
+    if (ev.target !== document.documentElement) return;
+    t.skipTransition();
+    t.finished.finally(() => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('a, button, summary, label, input')?.click());
+  };
+  addEventListener('click', relay, true);
+  t.finished.finally(() => removeEventListener('click', relay, true));
+}, {once: true});
+</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="financials" data-root="../">
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +55,7 @@
         <div class="app-b">
           <div class="controls">
             <div class="ctl"><label for="sFee">Murphy's fee (% collected) <output id="oFee" for="sFee"></output></label><input id="sFee" type="range" min="1" max="6" step="0.5"><small>The Polish rate; other countries are adjusted for local wages. In Germany, agencies keep 10–35% of what they collect [51]. Murphy says it costs 60% less than agencies and in-house teams [1].</small></div>
-            <div class="ctl"><label for="sK">Yearly flow into collections <output id="oK" for="sK"></output></label><input id="sK" type="range" min="1" max="3" step="0.25"><small>Bad-loan figures are a snapshot of one day. Over a year, more money than that falls overdue, gets collected and leaves. 2× means twice the snapshot passes through collections each year (assumption).</small></div>
+            <div class="ctl"><label for="sK"><span>Money reaching collections<br>each year</span> <output id="oK" for="sK"></output></label><input id="sK" type="range" min="1" max="3" step="0.25"><small>Bad-loan figures show what is overdue on one day. Over a year, more than that passes through collections, as new loans fall behind and others are repaid. 2× means twice today's bad loans (assumption).</small></div>
             <div class="ctl"><label for="sShare">Murphy's share by year 3 <output id="oShare" for="sShare"></output></label><input id="sShare" type="range" min="1" max="10" step="0.5"><small>Share of the fee pool Murphy wins by year 3. Year 1 is ⅕ of this and year 2 is ⅗ (assumption).</small></div>
           </div>
           <div class="row"><span class="note" id="finNote" aria-live="polite"></span><div class="row-btns" id="finActions"><button class="btn" id="resetFin" type="button">Reset to base case</button></div></div>

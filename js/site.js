@@ -61,12 +61,14 @@ export function renderChrome() {
 export function renderPager() {
   const host = $('pager');
   if (!host) return;
-  const i = PAGES.findIndex(p => p.id === PAGE);
-  const prev = i > 0 ? PAGES[i - 1] : {n: '', title: 'Overview', path: ''};
-  const next = PAGES[i + 1] || {n: '', title: 'Country cases', path: 'countries/index.html'};
+  // Same order as the nav bar: the framework pages, then the country cases, then sources.
+  const order = [...PAGES.filter(p => p.id !== 'sources'), {id: 'countries', n: '', title: 'Countries', path: 'countries/index.html'}, PAGES.find(p => p.id === 'sources')];
+  const i = order.findIndex(p => p.id === PAGE);
+  const prev = i > 0 ? order[i - 1] : {n: '', title: 'Overview', path: ''};
+  const next = order[i + 1];
   const card = (p, dir) => `<a class="pg ${dir}" href="${href(p.path) || './'}"><span class="label">${dir === 'prev' ? '← Previous' : 'Next →'}</span>`
     + `<b>${p.n ? p.n + ' · ' : ''}${esc(p.title)}</b></a>`;
-  host.innerHTML = card(prev, 'prev') + card(next, 'next');
+  host.innerHTML = card(prev, 'prev') + (next ? card(next, 'next') : '');
 }
 
 /* ---------- citations ---------- */
@@ -116,6 +118,7 @@ export function renderStaticValues() {
     setK('pool-' + c, Math.round(m[c].pool));
     setK('be-' + c, m[c].be.toFixed(1));
     setK('cum-' + c, money(m[c].cum));
+    setK('rev3-' + c, m[c].rev[2].toFixed(1));
     setK('score-' + c, scores.find(s => s.code === c).score.toFixed(2));
     setK('fit-' + c, fit[j].toFixed(1));
     setK('int-' + c, COMPETITION[c].intensity);

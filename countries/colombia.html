@@ -16,7 +16,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../css/styles.css">
 <script type="module" src="../js/main.js"></script>
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script>
+// While the fade between pages runs, Chrome sends every click to <html>, so a link clicked mid-fade does nothing.
+// Catch that click, end the fade at once, and pass the click on to whatever is under the pointer.
+addEventListener('pagereveal', e => {
+  const t = e.viewTransition;
+  if (!t) return;
+  const relay = ev => {
+    if (ev.target !== document.documentElement) return;
+    t.skipTransition();
+    t.finished.finally(() => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('a, button, summary, label, input')?.click());
+  };
+  addEventListener('click', relay, true);
+  t.finished.finally(() => removeEventListener('click', relay, true));
+}, {once: true});
+</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="country" data-root="../" data-country="CO">
 <a class="skip" href="#main">Skip to content</a>

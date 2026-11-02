@@ -47,6 +47,19 @@ linkCitations();
 
 document.documentElement.classList.add('interactive');
 
+// On the countries page, name the card being opened so it grows into the country page's top box (.country-hero).
+// Names are cleared first: a page restored from the back/forward cache may still carry the last one.
+if (PAGE === 'countries' && globalThis.window) {
+  const page = url => new URL(url, location.href).pathname.replace(/(\/index)?\.html$/, '');
+  addEventListener('pageswap', e => {
+    const cards = [...document.querySelectorAll('a.ccard')];
+    cards.forEach(a => { a.style.viewTransitionName = ''; });
+    const to = e.viewTransition && e.activation?.entry?.url;
+    const card = to && cards.find(a => page(a.href) === page(to));
+    if (card) card.style.viewTransitionName = 'country-hero';
+  });
+}
+
 // Arriving on a deep link (e.g. index.html#terms) jumps straight to it, with no smooth scroll from the top. It is
 // re-aligned when the page is revealed (prerendered pages) and after web fonts change the page height.
 // Smooth scrolling for in-page links is switched on only after that. (Skipped when pre-rendering at build time.)
