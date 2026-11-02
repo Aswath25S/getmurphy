@@ -23,12 +23,12 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
-<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust the assumptions.</p></noscript>
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">03 · Market · weight <span data-k="w-market"></span>%</span>
-    <h1 class="ph1">Poland has the largest fee pool, <span data-k="pool-ratio-PL-CO"></span> times Colombia's and <span data-k="pool-ratio-PL-AT"></span> times Austria's</h1>
-    <div class="prose"><p>The loan book alone doesn't tell you how much collections work a country has. Saudi Arabia's book is twice Poland's, but personal finance there is repaid by salary deduction [35], so little goes overdue. Austria's book is a third of Poland's, but Murphy would earn a higher fee per euro. What matters is <strong>how much money goes overdue each year and what a lender will pay to recover it.</strong></p></div>
+    <h1 class="ph1">Poland has the most collections work: <span data-k="pool-ratio-PL-CO"></span> times Colombia's and <span data-k="pool-ratio-PL-AT"></span> times Austria's</h1>
+    <div class="prose"><p>The amount lent doesn't tell you how much collections work a country has. Saudi Arabia lends twice as much to consumers as Poland, but most personal loans there are repaid straight out of the borrower's salary [35], so little goes overdue. Austria lends about a third as much as Poland, but wages are higher there, so Murphy could charge more per euro collected. What matters is <strong>how much money goes overdue each year, and what lenders will pay to get it back.</strong></p><p>I call that number the <strong>fee pool</strong>. In plain words: how much is lent, times how much of it goes overdue, times how much of that is recovered, times the fee a lender pays, adjusted for local wage levels. It is an estimate of the size of the prize, not a forecast of Murphy's revenue.</p></div>
   </div>
 </section>
 
@@ -37,16 +37,16 @@
     <figure class="ex">
       <div class="ex-h"><span class="label">Exhibit 4</span><span class="ex-t">Consumer credit and delinquency in the four shortlisted markets</span></div>
       <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 4 table"><table class="wide" id="marketTable">
-        <thead><tr><th><span class="sr">Country</span></th><th>Consumer book</th><th>Growth</th><th>Delinquency signal (used in model)</th><th>Credit landscape</th></tr></thead>
+        <thead><tr><th><span class="sr">Country</span></th><th>Consumer loans outstanding</th><th>Growth</th><th>Late-loan rate (used in model)</th><th>Lenders and market notes</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="src">USD at October 2026 rates: PLN 3.9473 (NBP, 29 Oct) [52], COP 3,185.01 (TRM, 23 Oct) [53], SAR 3.75 (peg) [40], EUR 1.1145 (29 Oct) [72]. The delinquency signals follow each country's own definitions (stage 3, &gt;30 days past due, NPL, gross NPA), so compare them directionally, not exactly.</p>
+      <p class="src">USD at October 2026 rates: PLN 3.9473 (NBP, 29 Oct) [52], COP 3,185.01 (TRM, 23 Oct) [53], SAR 3.75 (peg) [40], EUR 1.1145 (29 Oct) [72]. The delinquency signals follow each country's own definitions (stage 3, &gt;30 days past due, NPL, gross NPA), so compare them roughly, not exactly.</p>
     </figure>
     <figure class="ex">
-      <div class="ex-h"><span class="label">Exhibit 5</span><span class="ex-t">Estimated yearly fee pool for early-stage consumer collections</span></div>
+      <div class="ex-h"><span class="label">Exhibit 5</span><span class="ex-t">Fee pool: what lenders would pay each year to recover consumer loans in their first 90 days overdue</span></div>
       <div class="cmp" id="poolChart"></div>
       <div class="legend"><span><i class="hi"></i>Recommended market</span><span><i></i>Other candidates</span></div>
-      <p class="src">Fee pool = consumer book (Exhibit 4) × delinquency signal (Exhibit 4) × <span data-k="K"></span> × <span data-k="cure"></span>% collected × <span data-k="fee"></span>% fee × local price index. <span data-k="cure"></span>% is an author assumption informed by Murphy’s pilot collection rates (76–81%) [1], not a measured country cure rate. <strong>Assumptions</strong> (mine, adjustable in <a href="financials.html">Exhibit 8</a>): the multiplier of <span data-k="K"></span> for balances that enter early-stage collections each year relative to the impaired stock; the <span data-k="fee"></span>% success fee; and the price index (Poland <span data-k="price-PL"></span>, Colombia <span data-k="price-CO"></span>, Austria <span data-k="price-AT"></span>, Saudi Arabia <span data-k="price-SA"></span>), which stands in for what a local human collector costs relative to Poland. The slider fee is the Poland-equivalent rate; the index adjusts the effective local fee. It is calculated at full precision by one rule for every market: √(GDP per capita ÷ Poland's) [57], capped at 1.5.</p>
+      <p class="src">How it is calculated: fee pool = consumer loans (Exhibit 4) × late-loan rate (Exhibit 4) × <span data-k="K"></span> × <span data-k="cure"></span>% collected × <span data-k="fee"></span>% fee × local price index. <span data-k="cure"></span>% is an author assumption informed by Murphy’s pilot collection rates (76–81%) [1], not a measured country cure rate. <strong>Assumptions</strong> (mine, adjustable in <a href="financials.html">Exhibit 8</a>): the multiplier of <span data-k="K"></span> for balances that enter early-stage collections each year relative to the impaired stock; the <span data-k="fee"></span>% success fee; and the price index (Poland <span data-k="price-PL"></span>, Colombia <span data-k="price-CO"></span>, Austria <span data-k="price-AT"></span>, Saudi Arabia <span data-k="price-SA"></span>), which stands in for what a local human collector costs relative to Poland. The slider fee is the Poland-equivalent rate; the index adjusts the effective local fee. It is calculated at full precision by one rule for every market: √(GDP per capita ÷ Poland's) [57], capped at 1.5.</p>
     </figure>
   </div>
 </section>

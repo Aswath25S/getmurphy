@@ -55,12 +55,31 @@ function makeRow(withDetails) {
   const content = '<span class="ctop"><span class="nm"><span class="rk"></span><span class="lb"></span></span><span class="vv"></span></span>'
     + '<span class="ctrack" aria-hidden="true"><span class="zero"></span><span class="cfill"></span></span>';
   el.innerHTML = withDetails ? `<summary>${content}<span class="detail-label">Details</span></summary><div class="chart-detail"></div>` : content;
+  if (withDetails) smoothDetails(el);
   return {
     el,
     rk: el.querySelector('.rk'), lb: el.querySelector('.lb'), vv: el.querySelector('.vv'),
     zero: el.querySelector('.zero'), fill: el.querySelector('.cfill'),
     detail: el.querySelector('.chart-detail'),
   };
+}
+
+// Open and close a <details> row by sliding its detail panel, instead of snapping. Reduced motion keeps the snap.
+function smoothDetails(details) {
+  const body = details.querySelector('.chart-detail');
+  const shut = {height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0};
+  let anim = null;
+  details.querySelector('summary').addEventListener('click', e => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    anim?.cancel();
+    const closing = details.open;
+    if (!closing) details.open = true;
+    const style = getComputedStyle(body);
+    const full = {height: body.offsetHeight + 'px', paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, opacity: 1};
+    anim = body.animate(closing ? [full, shut] : [shut, full], {duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)'});
+    anim.onfinish = () => { anim = null; if (closing) details.open = false; };
+  });
 }
 
 // Render (or update in place) a list of comparison rows: label left, big value right, 8px track underneath.

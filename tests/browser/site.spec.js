@@ -42,7 +42,7 @@ test('all pages retain their case content and navigation without JavaScript', as
   await context.close();
 });
 
-test('financial scenario survives reload, exports CSV, copies link and resets', async ({page}) => {
+test('financial scenario survives reload, exports CSV and resets', async ({page}) => {
   await page.goto('/framework/financials.html?fin.share=2.5&fin.fee=2');
   await expect(page.locator('#sShare')).toHaveValue('2.5');
   await expect(page.locator('#oFee')).toHaveText('2.0%');
@@ -55,8 +55,6 @@ test('financial scenario survives reload, exports CSV, copies link and resets', 
   await page.getByRole('button', {name: 'Download model CSV'}).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('murphy-financial-scenario.csv');
-  await page.getByRole('button', {name: 'Copy scenario link'}).click();
-  await expect(page.locator('[data-share-status]')).toContainText(/Scenario link copied|Copy this scenario link/);
   await page.getByRole('button', {name: 'Reset to base case'}).click();
   await expect(page.locator('#sFee')).toHaveValue('3');
   await expect(page).not.toHaveURL(/fin\./);

@@ -113,3 +113,17 @@ test('Austria risk text quotes the modelled pool share', () => {
   const text = RISKS.find(r => r[0] === 'Austria' && r[1] === 'A small pool')[2];
   assert.match(text, new RegExp(`about ${share}% of Poland`));
 });
+
+// The scorecard intro says Poland stays first in "about nine out of ten" slider combinations.
+test('Poland is first in about nine of ten slider combinations', () => {
+  const W = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  let total = 0, first = 0;
+  for (const a of W) for (const b of W) for (const c of W) for (const d of W) for (const e of W) {
+    const w = [a, b, c, d, e];
+    if (!w.some(Boolean)) continue;
+    const s = weightedScores(w);
+    total++;
+    if (s.find(r => r.code === 'PL').score >= s[0].score - 1e-12) first++;
+  }
+  assert.ok(first / total >= 0.85 && first / total < 0.95, `Poland first in ${(first / total * 100).toFixed(1)}%`);
+});

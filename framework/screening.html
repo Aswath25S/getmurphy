@@ -24,10 +24,10 @@
 
 
 <main id="main">
-<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust the assumptions.</p></noscript>
 <nav class="subnav g" aria-label="On this page"><ol class="in">
   <li><a href="#overview">Overview</a></li><li><a href="#longlist">Long list</a></li><li><a href="#knockouts">Knock-outs</a></li><li><a href="#stage1">Stage 1</a></li><li><a href="#stage2">Stage 2</a></li><li><a href="#stress">Stress test</a></li><li><a href="#method">Method</a></li>
-  <li class="sep" aria-hidden="true"></li><li><a class="back" href="../">Back to the case ↗</a></li>
+  <li class="sep" aria-hidden="true"></li><li><a class="back" href="screen.html">← Back to the screen summary</a></li>
 </ol></nav>
 
 <!-- OVERVIEW -->
@@ -35,7 +35,7 @@
   <div class="in panel page-hero">
     <span class="label">Country screen · Murphy AI · October 2026</span>
     <h1 class="ph1">How 24 countries became four.</h1>
-    <p class="lede">Before comparing markets in depth, I screened every sizeable consumer-credit market Murphy doesn't serve yet that sits next to something Murphy already has. Three knock-outs removed nine. A score that is half market attractiveness and half Murphy's ability to win cut the rest to nine, and a second pass on national consumer-credit data picked four: Poland, Colombia, Austria and Saudi Arabia.</p>
+    <div class="prose"><p>Before comparing markets in depth, I screened every sizeable consumer-credit market Murphy doesn't serve yet that sits next to something Murphy already has. Three simple tests removed nine countries. A score that is half "how big is the opportunity" and half "how well placed is Murphy to win" ranked the rest, and the top nine were then checked again with more precise consumer-loan data. Four came out on top: Poland, Colombia, Austria and Saudi Arabia. This page is the full working, for readers who want the detail.</p></div>
     <div class="kpis">
       <div class="kpi"><b data-k="n-long"></b><span>countries on the long list</span></div>
       <div class="kpi"><b data-k="n-ko"></b><span>knocked out before any scoring</span></div>
@@ -67,7 +67,7 @@
 <!-- KNOCK-OUTS -->
 <section id="knockouts" class="g">
   <div class="in panel">
-    <div class="head"><span class="label">02 · Knock-outs</span><h2>Three knock-outs remove nine countries before any scoring</h2></div>
+    <div class="head"><span class="label">02 · Knock-outs</span><h2>Three simple tests remove nine countries before any scoring</h2></div>
     <figure class="stack">
       <div class="ex-h"><span class="label">Exhibit S3</span><span class="ex-t">The three knock-outs, applied in order, and the countries they removed</span></div>
       <div class="kos" id="koCards"></div>
@@ -79,9 +79,9 @@
 <!-- STAGE 1 -->
 <section id="stage1" class="g">
   <div class="in">
-    <div class="head"><span class="label">03 · Stage 1</span><h2>Stage 1 scores the remaining 15 half on attractiveness and half on Murphy's ability to win</h2></div>
+    <div class="head"><span class="label">03 · Stage 1</span><h2>Stage 1 scores the remaining 15: half on the size of the opportunity, half on Murphy's ability to win</h2></div>
     <div class="fcards">
-      <div class="formula"><span class="label">Attractiveness</span><p>Household debt [55][56] × bank NPL [58][59][60] × price index (√ GDP per capita ÷ Poland's [57], capped at 1.5), log-scaled 0–1 across the survivors.</p></div>
+      <div class="formula"><span class="label">Size of the opportunity</span><p>Household debt [55][56] × share of bank loans gone bad (NPL) [58][59][60] × price index (√ GDP per capita ÷ Poland's [57], capped at 1.5), log-scaled 0–1 across the survivors.</p></div>
       <div class="formula"><span class="label">Ability to win, of 8</span><p>Language Murphy already speaks [1] (0–2) + EU rules Murphy already runs (0–2) + a client that lends there (2 = Santander or BBVA consumer unit [10][31][62][63][66][81][82], 1 = Revolut [61]) + a border with a live Murphy market (0 or 2) [1].</p></div>
     </div>
     <div class="stack">
@@ -106,12 +106,12 @@
 <section id="stage2" class="g">
   <div class="in panel">
     <div class="head"><span class="label">04 · Stage 2</span><h2>On consumer credit alone, Poland and Colombia lead, and Austria and Saudi Arabia take the last two places</h2>
-      <div class="prose"><p>Household debt counts mortgages, which Murphy doesn't collect. So the top nine are re-tested on each country's consumer-credit book and its best consumer delinquency figure, through the same fee-pool model as the main case (<a href="market.html">Exhibit 5</a> there).</p></div></div>
+      <div class="prose"><p>Household debt includes mortgages, which Murphy doesn't collect. So the top nine are checked again using each country's consumer loans only and its best figure for late consumer loans, through the same fee-pool model as the main case (<a href="market.html">Exhibit 5</a> there).</p></div></div>
     <div class="stack">
       <figure class="ex">
-        <div class="ex-h"><span class="label">Exhibit S6</span><span class="ex-t">Stage 2: the top nine re-tested on consumer credit</span></div>
+        <div class="ex-h"><span class="label">Exhibit S6</span><span class="ex-t">Stage 2: the top nine, re-checked with consumer-loan data</span></div>
         <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit S6 stage-2 table"><table class="wide s2table">
-        <thead><tr><th><span class="sr">Country</span></th><th class="n">Stage-1 rank</th><th>Consumer book</th><th>Delinquency signal</th><th class="n">Price</th><th class="n">Fee pool / yr</th><th class="n">Ability</th><th class="n">Score</th><th>Result</th></tr></thead>
+        <thead><tr><th><span class="sr">Country</span></th><th class="n">Stage-1 rank</th><th>Consumer loans</th><th>Late-loan rate</th><th class="n">Price index</th><th class="n">Fee pool / yr</th><th class="n">Ability to win (of 8)</th><th class="n">Score</th><th>Result</th></tr></thead>
         <tbody id="fullScreenStage2"></tbody>
       </table></div>
         <p class="src">USD at October 2026 rates: EUR 1.1145 [72], DKK 7.4755 per EUR [73], INR 94.91 [54], and the other rates as in the main case. "Proxy" flags a mismatch in signal coverage, definition or date (Austria, Saudi Arabia, Denmark, Finland, Greece, India and Ireland). "Old" marks Ireland's 2023 consumer NPL and Finland's March 2025 book. Score = ½ × attractiveness (fee pool, log-scaled across the nine) + ½ × ability ÷ 8.</p>
@@ -149,7 +149,6 @@
             </div>
           </div>
           <div class="row"><div class="shortchips" id="scrShort" aria-live="polite"></div><button class="btn" id="resetScr" type="button">Reset to base case</button></div>
-          <div class="row scenario-actions" id="screenActions"></div>
           <p class="change" id="scrChange" aria-live="polite"></p>
           <p class="note" id="scrNote"></p>
           <span class="sub-t">Stage-2 score, re-sorted</span>

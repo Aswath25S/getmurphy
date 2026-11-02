@@ -23,24 +23,24 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
-<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust the assumptions.</p></noscript>
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">08 · Scorecard</span>
-    <h1 class="ph1">Poland ranks first unless fit or competition outweighs market and financials combined</h1>
-    
+    <h1 class="ph1">Poland comes first unless fit or competition counts for more than market size and financials put together</h1>
+    <div class="prose"><p>The scorecard brings the five questions together. Each country gets a score from 1 to 5 on each question, and each question counts for a set percentage of the total (the weight). The overall score is the weighted average, out of 5.</p><p>The weights are my judgement, so you can change them below. Poland stays first in about nine out of ten weight combinations you can set. It only loses the top spot if you care more about ease of entry or a quiet market than about how big the market is and whether it pays.</p></div>
   </div>
 </section>
 
 <section class="g">
   <div class="in">
     <figure class="ex">
-      <div class="ex-h"><span class="label">Exhibit 10</span><span class="ex-t">Weighted scorecard, 1–5 per dimension. Change the weights to stress-test the ranking.</span></div>
-      <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 10 scorecard table"><table class="wide" id="scoreTable"><thead><tr><th>Dimension</th><th class="n">Weight</th><th class="n">Poland</th><th class="n">Colombia</th><th class="n">Austria</th><th class="n">Saudi</th></tr></thead><tbody></tbody></table></div>
+      <div class="ex-h"><span class="label">Exhibit 10</span><span class="ex-t">Scorecard, 1–5 on each question. Move the weights to see if the ranking changes.</span></div>
+      <div class="row"><span class="note">Drag the sliders in the Weight column. The ranking below updates as you go.</span><button class="btn" id="resetW" type="button">Reset weights</button></div>
+      <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 10 scorecard table"><table class="wide" id="scoreTable"><thead><tr><th>Question</th><th class="n">Weight</th><th class="n">Poland</th><th class="n">Colombia</th><th class="n">Austria</th><th class="n">Saudi</th></tr></thead><tbody></tbody></table></div>
       <div class="cmp" id="rankChart"></div>
-      <div class="row"><span class="note" id="rankNote" aria-live="polite"></span><button class="btn" id="resetW" type="button">Reset weights</button></div>
-      <div class="row scenario-actions" id="scoreActions"></div>
-          <p class="src">Display weights sum to 100.0% when any weight is positive; scores use full-precision normalized weights. Assumption: the scores are my judgement, anchored to the exhibits. Market reflects fee pool and growth (Exhibits 4–5). Competition is the inverse of intensity (Exhibit 6). Fit is the Exhibit 7 average × 5/4, rounded to the nearest integer (minimum 1). Financials follow 3-year contribution and break-even share (Exhibit 8). Risk is higher when risk is lower (Exhibit 9). Poland scores at least as high as Colombia on every dimension. Austria beats it only on fit and Saudi Arabia only on competition. Austria ranks second on score because it is easy to enter, but its pool is about <span data-k="pool-share-AT-PL"></span>% of Poland's, which is why it is an add-on and not a build.</p>
+      <p class="note" id="rankNote" aria-live="polite"></p>
+      <p class="src">Display weights sum to 100.0% when any weight is positive; scores use full-precision normalized weights. Assumption: the scores are my judgement, anchored to the exhibits. Market reflects fee pool and growth (Exhibits 4–5). Competition is the inverse of intensity (Exhibit 6). Fit is the Exhibit 7 average × 5/4, rounded to the nearest integer (minimum 1). Financials follow 3-year contribution and break-even share (Exhibit 8). Risk is higher when risk is lower (Exhibit 9). Poland scores at least as high as Colombia on every dimension. Austria beats it only on fit and Saudi Arabia only on competition. Austria ranks second on score because it is easy to enter, but its pool is about <span data-k="pool-share-AT-PL"></span>% of Poland's, which is why it is an add-on and not a build.</p>
     </figure>
   </div>
 </section>

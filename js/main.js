@@ -47,7 +47,21 @@ linkCitations();
 
 document.documentElement.classList.add('interactive');
 
-// A deep link (e.g. #stress) is resolved before web fonts load and change the page height; re-align once they have.
-if (location.hash) {
-  document.fonts?.ready.then(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior: 'instant'}));
+// Arriving on a deep link (e.g. index.html#terms) jumps straight to it, with no smooth scroll from the top. It is
+// re-aligned when the page is revealed (prerendered pages) and after web fonts change the page height.
+// Smooth scrolling for in-page links is switched on only after that. (Skipped when pre-rendering at build time.)
+if (globalThis.window) {
+  const html = document.documentElement;
+  const jumpToHash = () => {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    const smooth = html.classList.contains('smooth');
+    html.classList.remove('smooth');
+    target.scrollIntoView({behavior: 'instant'});
+    if (smooth) requestAnimationFrame(() => html.classList.add('smooth'));
+  };
+  jumpToHash();
+  addEventListener('pagereveal', jumpToHash, {once: true});
+  Promise.all([document.fonts?.ready, new Promise(r => (document.readyState === 'complete' ? r() : addEventListener('load', r, {once: true})))])
+    .then(() => { jumpToHash(); requestAnimationFrame(() => html.classList.add('smooth')); });
 }

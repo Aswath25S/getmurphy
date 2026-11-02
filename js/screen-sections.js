@@ -13,7 +13,7 @@ export function renderScreenTable(host, {withStage1 = false} = {}) {
       + (withStage1 ? `<td class="n">${row.stage1Rank}</td>` : '')
       + `<td>$${s.bookUSDbn.toFixed(1)}bn<small>${esc(s.bookLabel)} ${s.bookSource}</small>${s.oldBook ? flag('old') : ''}</td>`
       + `<td>${(row.signal * 100).toFixed(1)}%<small>${esc(s.signalLabel)} ${s.signalSource}</small>${s.proxy ? flag('proxy') : ''}${s.oldSignal ? flag('old') : ''}</td>`
-      + `<td class="n">${s.price.toFixed(6)}</td><td class="n">$${row.feePoolUSDm.toFixed(0)}M</td>`
+      + `<td class="n">${s.price.toFixed(2)}</td><td class="n">$${row.feePoolUSDm.toFixed(0)}M</td>`
       + `<td class="n">${row.ability} of 8</td><td class="n"><b>${row.score.toFixed(2)}</b></td>`
       + `<td><span class="chip ${chip}">${row.result}</span></td></tr>`;
   }).join('');

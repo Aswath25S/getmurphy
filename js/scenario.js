@@ -27,28 +27,7 @@ export function scenarioURL(current, namespace, values, defaults) {
   return url;
 }
 
-export function scenarioControls(host, namespace, values, defaults) {
-  host.innerHTML = '<button type="button" class="btn" data-action="share">Copy scenario link</button>'
-    + '<span class="note" role="status" data-share-status></span>';
-  const update = () => {
-    const url = scenarioURL(location.href, namespace, values(), defaults);
-    history.replaceState(null, '', url);
-    host.querySelector('[data-share-status]').textContent = '';
-  };
-  host.querySelector('button').addEventListener('click', async () => {
-    const url = scenarioURL(location.href, namespace, values(), defaults).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      host.querySelector('[data-share-status]').textContent = 'Scenario link copied.';
-    } catch {
-      host.querySelector('[data-share-status]').innerHTML = '';
-      const label = document.createElement('label');
-      label.textContent = 'Copy this scenario link: ';
-      const input = document.createElement('input');
-      input.type = 'text'; input.readOnly = true; input.value = url;
-      label.append(input); host.querySelector('[data-share-status]').append(label);
-      input.focus(); input.select();
-    }
-  });
-  return update;
+// Keep the address bar in step with the sliders, so the page's own URL reopens the current settings.
+export function scenarioSync(namespace, values, defaults) {
+  return () => history.replaceState(null, '', scenarioURL(location.href, namespace, values(), defaults));
 }

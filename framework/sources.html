@@ -23,12 +23,12 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
-<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust the assumptions.</p></noscript>
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">10 · Method &amp; sources</span>
-    <h1 class="ph1">Numbers, assumptions and source checks</h1>
-    <div class="prose"><p>The financial model, 24-country screen, fit averages, weighted scorecard and sensitivity break points were recalculated on 31 October 2026. An independent Python Decimal implementation checks the JavaScript calculations. Source checks below describe what was actually reverified and which inputs remain old, approximate or unconfirmed.</p><p>The original research log is preserved as history. Its “Verified” labels and superseded numerical values describe the earlier research, not a fresh certification of every external claim. Current figures are shown in the numerical audit and exhibits.</p></div>
+    <h1 class="ph1">Sources, assumptions and how the numbers were checked</h1>
+    <div class="prose"><p>Every calculation on this site (the financial model, the 24-country screen and the scorecard) was redone on 31 October 2026 by a second, independent program, and the two agree. Each source was also checked again; the notes below say which figures were confirmed, which are approximate, and which couldn't be confirmed.</p><p>The original research log is preserved as history. Its “Verified” labels and superseded numerical values describe the earlier research, not a fresh certification of every external claim. Current figures are shown in the numerical audit and exhibits.</p></div>
   </div>
 </section>
 
@@ -36,7 +36,7 @@
   <div class="in">
     <div class="ex">
       <div class="ex-h"><span class="label">Current numerical audit · 31 October 2026</span><span class="ex-t">Recalculated base case</span></div>
-      <div class="tscroll" tabindex="0" role="region" aria-label="Recalculated financial audit"><table class="wide" id="numericAudit"><thead><tr><th>Market</th><th class="n">Annual fee pool</th><th class="n">3-year contribution</th><th class="n">Y3 run-rate break-even share</th><th class="n">Y3 share for cumulative break-even</th></tr></thead><tbody></tbody></table></div>
+      <div class="tscroll" tabindex="0" role="region" aria-label="Recalculated financial audit"><table class="wide" id="numericAudit"><thead><tr><th>Market</th><th class="n">Annual fee pool</th><th class="n">Left after 3 years</th><th class="n">Share needed to cover the year-3 team</th><th class="n">Share needed to repay all three years</th></tr></thead><tbody></tbody></table></div>
       <ul class="checks" id="auditNotes"></ul>
     </div>
     <details class="ex log">

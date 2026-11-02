@@ -23,13 +23,14 @@
 <header class="top" id="siteHeader"></header>
 
 <main id="main">
-<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust assumptions and share scenarios.</p></noscript>
+<noscript><style>.controls,.wcell input,.scenario-actions,.row button{display:none!important}.tlist{display:none!important}.phase[hidden]{display:block!important}</style><p class="noscript-note">Showing the base case. Enable JavaScript to adjust the assumptions.</p></noscript>
 
 <section class="g">
   <div class="in panel page-hero">
     <span class="label">02 · Screen</span>
-    <h1 class="ph1">Screening 24 countries leaves four. India drops out and Austria comes in.</h1>
-    <div class="prose"><p>The long list is every sizeable consumer-credit market Murphy doesn't serve yet that sits next to one of its 14 live markets [1], or where a Murphy client lends, plus the largest emerging markets. <strong>Stage 1</strong> uses data that is comparable across all 24: household debt [55], the bank NPL ratio [58] and a price index from GDP per capita [57]. To that it adds an ability-to-win score out of 8. Three knock-outs come first: a market that is too small, a market with too little going overdue, and a market with no way in.</p></div>
+    <h1 class="ph1">Screening 24 countries down to a shortlist of four</h1>
+    <div class="prose"><p>The starting list has 24 countries with sizeable consumer lending that Murphy doesn't serve yet. To make the list, a country had to pass one of three tests: it borders one of Murphy's 14 live markets [1]; a Murphy client already lends there; or it is one of the largest emerging markets.</p><p>The screen works in three steps. <strong>First</strong>, rule out countries that are too small, have too few late loans, or give Murphy no way in. <strong>Second</strong>, rank the rest on two things: how big the opportunity is, using figures every country publishes in the same way (household debt [55], the share of bank loans that have gone bad [58], and local income levels [57]), and how well placed Murphy is to win, scored out of 8. <strong>Third</strong>, look again at the top nine using more precise consumer-loan data, and keep the best four.</p><p><strong>The four that came through</strong> each build on something Murphy already has. Poland and Austria use the same EU rules Murphy already follows in its eight European markets [1], and Santander, a Murphy client, lends in both. Colombia builds on Murphy's Spanish product and its Latin American markets. Saudi Arabia builds on its Arabic product and its UAE market. India drops out despite a sizeable market: Murphy has no client, nearby market or local rules there, and it is the most crowded market for AI collections.</p></div>
+    <div class="btns"><a class="cta" href="screening.html">See the full screen <span aria-hidden="true">→</span></a></div>
   </div>
 </section>
 <section class="g">
@@ -37,20 +38,21 @@
     <figure class="ex">
       <div class="ex-h"><span class="label">Exhibit 2</span><span class="ex-t">From 24 countries to 4: knock-outs, then a two-stage score</span></div>
       <div class="flow f4" id="screenFunnel"></div>
-      <div class="row"><p class="note">The full stage-1 table for all 24 countries, with every input, the ability-to-win points, a country-by-country calculation and a live stress test, is on its own page.</p><a class="btn" href="screening.html">See the full screen <span aria-hidden="true">→</span></a></div>
+      <p class="note">The full screen, with every input for all 24 countries, a country-by-country calculation and a live stress test, is on <a href="screening.html">its own page</a>.</p>
     </figure>
     <figure class="ex">
-      <div class="ex-h"><span class="label">Exhibit 3</span><span class="ex-t">Stage 2: the top nine re-tested on consumer credit</span></div>
+      <div class="ex-h"><span class="label">Exhibit 3</span><span class="ex-t">Stage 2: the top nine, re-checked with consumer-loan data</span></div>
       <div class="tscroll" tabindex="0" role="region" aria-label="Exhibit 3 stage-2 table"><table class="wide">
-        <thead><tr><th><span class="sr">Country</span></th><th>Consumer book</th><th>Delinquency signal</th><th class="n">Price</th><th class="n">Fee pool / yr</th><th class="n">Ability</th><th class="n">Score</th><th>Result</th></tr></thead>
+        <thead><tr><th><span class="sr">Country</span></th><th>Consumer loans</th><th>Late-loan rate</th><th class="n">Price index</th><th class="n">Fee pool / yr</th><th class="n">Ability to win (of 8)</th><th class="n">Score</th><th>Result</th></tr></thead>
         <tbody id="screenStage2"></tbody>
       </table></div>
       <ul class="checks">
-        <li><span><b>Poland</b> ranks first at every weighting from 30/70 to 70/30 (attractiveness/ability). Colombia and Austria stay in the top three throughout.</span></li>
-        <li><span><b>Austria</b> gets in on fit, not size: German is live, the EU rules are the same, Germany and Italy are next door [1], and Santander runs a consumer bank there [66]. Its 3.0% input is the all-loan ratio, rather than a domestic consumer-only ratio. Austria stays in the top four unless its consumer delinquency is below about <span data-k="threshold-AT"></span>.</span></li>
-        <li><span><b>Saudi Arabia against Ireland is the close call.</b> Ireland moves ahead if its consumer NPL is above about <span data-k="threshold-IE"></span> (the latest published figure is 2.0% for 2023) or if ability to win carries 70% of the weight. Finland would need about <span data-k="threshold-FI"></span>, Denmark <span data-k="threshold-DK"></span> and India <span data-k="threshold-IN"></span>.</span></li>
-        <li><span><b>India</b> drops out despite a $<span data-k="pool-IN"></span>M pool. Murphy has no client there, no nearby market and none of its rules (India's new recovery-call rules start in 2027 <span class="cite">[45][46]</span>; early-stage arrears are rising <span class="cite">[44]</span>), and it is the most crowded AI-collections market I looked at: Credgenics, Spocto, DPDzero and others already sell to Indian lenders [47]–[50].</span></li>
+        <li><span><b>Poland</b> ranks first however you split the score between opportunity size and ability to win, from 30/70 to 70/30. Colombia and Austria stay in the top three throughout.</span></li>
+        <li><span><b>Austria</b> gets in on fit, not size: German is live, the EU rules are the same, Germany and Italy are next door [1], and Santander runs a consumer bank there [66]. Its 3.0% input is the late-loan rate for all bank loans, because no consumer-only figure is published. Austria stays in the top four unless its consumer late-loan rate is below about <span data-k="threshold-AT"></span>.</span></li>
+        <li><span><b>Saudi Arabia against Ireland is the close call.</b> Ireland moves ahead if its consumer late-loan rate is above about <span data-k="threshold-IE"></span> (the latest published figure is 2.0% for 2023) or if ability to win carries 70% of the weight. Finland would need about <span data-k="threshold-FI"></span>, Denmark <span data-k="threshold-DK"></span> and India <span data-k="threshold-IN"></span>.</span></li>
+        <li><span><b>India</b> drops out despite a $<span data-k="pool-IN"></span>M pool. Murphy has no client there, no nearby market and none of its rules (India's new recovery-call rules start in 2027 <span class="cite">[45][46]</span>; early-stage arrears are rising <span class="cite">[44]</span>), and it is the most crowded market for AI collections that I looked at: Credgenics, Spocto, DPDzero and others already sell to Indian lenders [47]–[50].</span></li>
       </ul>
+      <p class="note"><b>Reading the flags.</b> <span class="flag">proxy</span> means the late-loan figure is a stand-in: it covers a wider group of loans (for example all bank loans, not just consumer loans) or a different period than the loans in the model. <span class="flag">old</span> means the newest published figure is from 2023 or earlier. The price index compares local income levels with Poland's (Poland = 1.00) and adjusts the fee a lender would pay.</p>
       <p class="src">Fee pool = <span data-screen-formula></span>, the same model as Exhibit 5. USD at October 2026 rates: EUR 1.1145 (29 Oct) [72], DKK 7.4755 per EUR (16 Sep; the krone is pegged to the euro) [73], INR 94.91 (19 Oct) [54], and the other rates as in Exhibit 4. Signals marked "proxy" differ from the modeled consumer book in coverage, definition or observation period. Score = ½ × attractiveness (log-scaled across the nine) + ½ × ability ÷ 8. Thresholds come from re-running the score with each country's signal changed. Ireland's book is the Central Bank's consumer-credit series [76]; its broader non-mortgage figure, including credit unions, was about €18bn in Dec 2023 [75].</p>
     </figure>
   </div>

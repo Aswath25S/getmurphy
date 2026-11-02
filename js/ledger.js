@@ -14,7 +14,7 @@ export function financialLedger(result, costs) {
   }};
 }
 export const ledgerValue = units => (units < 0 ? '−' : '') + (Math.abs(units) / 1000).toFixed(3);
-export const LEDGER_NOTE = 'Table in $M, rounded to $1,000 before table arithmetic so all rows and columns reconcile. Gross margin is rounded after applying the margin to displayed revenue. Charts, headline figures and CSV use full precision; small rounding differences can occur.';
+export const LEDGER_NOTE = 'Figures in $M. The table is rounded so that rows and columns add up exactly; charts, headline figures and the CSV use unrounded values, so they can differ by a rounding difference.';
 
 // Largest-remainder allocation of percentage tenths, preserving a 100.0% total.
 export function displayedWeights(weights) {

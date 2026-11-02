@@ -59,7 +59,7 @@
       ]
     ],
     [
-      "Rulebook reuse",
+      "Rules already handled",
       [
         4,
         2,
@@ -74,7 +74,7 @@
       ]
     ],
     [
-      "Warm client paths",
+      "Existing clients to introduce us",
       [
         4,
         3,
@@ -104,7 +104,7 @@
       ]
     ],
     [
-      "Low adaptation cost",
+      "Little product work needed",
       [
         3,
         4,
@@ -115,7 +115,7 @@
         "Voice tuning only",
         "Contact rules only",
         "Reuse the German agent",
-        "Call caps, Saudized staff"
+        "Call limits; staff must be Saudi"
       ]
     ]
   ],

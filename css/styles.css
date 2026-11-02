@@ -24,7 +24,8 @@
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+/* Smooth scrolling is switched on by main.js once a page has settled, so arriving on a #link jumps straight there. */
+html.smooth{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--green-num)}
 :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
@@ -47,7 +48,7 @@ nav.links li.sep{flex:none;width:1px;margin:6px 8px;background:var(--rule)}
 nav.links a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:15px;white-space:nowrap}
 nav.links a:hover{color:var(--ink)}
 nav.links a.on{color:var(--ink);background:var(--panel)}
-.cta{display:inline-flex;align-items:center;margin-left:auto;background:var(--green);color:var(--on-green);text-decoration:none;font-weight:600;font-size:15.5px;padding:11px 20px;border-radius:10px;white-space:nowrap}
+.cta{display:inline-flex;align-items:center;gap:6px;margin-left:auto;background:var(--green);color:var(--on-green);text-decoration:none;font-weight:600;font-size:15.5px;padding:11px 20px;border-radius:10px;white-space:nowrap}
 .cta:hover{background:var(--green-hover)}
 .cta-s{display:none}
 .btn2{display:inline-flex;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--rule);text-decoration:none;font-weight:600;font-size:15.5px;padding:11px 20px;border-radius:10px}
@@ -201,6 +202,9 @@ tr.hl th,tr.hl td{background:var(--green-soft)}
 .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;background:var(--panel);border-radius:12px;padding:18px}
 @media (max-width:760px){.controls{grid-template-columns:minmax(0,1fr)}}
 .ctl{display:grid;gap:6px;min-width:0}
+/* Line up the labels, sliders and notes across controls even when one label wraps. */
+.controls:not(.c4) .ctl{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px;align-items:start}
+.controls:not(.c4) .ctl input{align-self:center}
 .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
 .ctl output{color:var(--green-num);font-variant-numeric:tabular-nums}
 .ctl small{font-size:13px;color:var(--muted);line-height:1.4}
@@ -228,11 +232,12 @@ a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .wcell input{width:110px}
 .wcell output{width:40px;text-align:right;color:var(--green-num);font-variant-numeric:tabular-nums}
 
-/* ---------- plan tabs (Exhibit 9, Murphy feature-list style) ---------- */
+/* ---------- plan steps (Exhibit 11): a step bar across the top, the selected step's card below ---------- */
 .ex-h + .tabs{margin-top:20px}
-.tabs{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px);align-items:start}
-.tlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.tlist button{all:unset;cursor:pointer;display:grid;gap:2px;font-size:clamp(22px,2.2vw,28px);letter-spacing:-.025em;line-height:1.25;color:var(--faint);padding:4px 0;transition:color .2s}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tlist button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;gap:2px;font-size:clamp(20px,2vw,26px);letter-spacing:-.025em;line-height:1.25;color:var(--faint);padding:12px 0 4px;border-top:3px solid var(--rule);transition:color .2s,border-color .2s}
+.tlist button[aria-selected="true"]{border-top-color:var(--green)}
 .tlist button small{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .tlist button[aria-selected="true"]{color:var(--ink)}
 .tlist button[aria-selected="true"] small{color:var(--green-num)}
@@ -244,8 +249,13 @@ a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .prow:first-child{border-top:0}
 .prow span:first-child{color:var(--muted)}
 .prow span:last-child{color:var(--ink)}
+/* All step cards share one grid cell, so the box keeps the height of the longest step and only the content fades. */
+@media (min-width:901px){
+  .interactive .phases{display:grid}
+  .interactive .phase{grid-area:1/1;transition:opacity .25s ease,visibility .25s}
+  .interactive .phase[hidden]{display:block;visibility:hidden;opacity:0}
+}
 @media (max-width:900px){
-  .tabs{grid-template-columns:minmax(0,1fr)}
   .tlist{display:none}
   .phase[hidden]{display:block}
   .phases{display:grid;gap:16px}
@@ -274,6 +284,12 @@ a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .h2s{font-size:clamp(26px,3vw,38px);line-height:1.1}
 .h3{font-size:clamp(28px,3vw,40px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:0}
 .page-hero{display:grid;gap:20px;margin-top:clamp(24px,4vw,56px)}
+/* The exhibits under a page's top box sit as close to it as they sit to each other. */
+section.g:has(> .page-hero) + section.g:not([id]){padding-top:24px}
+/* Every page's top box uses one measure for its title and its description, so they line up from page to page. */
+.page-hero > .ph1,.hero > h1,.hero > .ph1{max-width:880px;text-wrap:pretty}
+.page-hero > .prose,.hero > .lede,.hero > .prose{max-width:880px}
+.page-hero > .prose{font-size:18px}
 .csec .head{margin-bottom:24px;gap:10px}
 .gap{margin-top:14px}
 .v .more{color:var(--on-green);font-weight:600;text-decoration:none;font-size:16px}
@@ -408,6 +424,11 @@ footer a{color:var(--on-green);font-weight:500}
 .frow.total{background:var(--green-soft);margin:0 -12px;padding:12px;border-radius:8px;border-top:0;margin-top:4px}
 @media (max-width:620px){.frow{grid-template-columns:minmax(0,1fr);gap:4px}}
 .risks.single .risk{grid-template-columns:minmax(0,1fr) 190px}
+.rgroup{padding-top:28px;border-top:1px solid var(--rule)}
+.rgroup:first-child{padding-top:4px;border-top:0}
+.rgroup + .rgroup{margin-top:12px}
+.rg-h{font-size:20px;letter-spacing:-.02em;font-weight:600;margin-bottom:4px}
+.rgroup .risk:first-of-type{border-top:0;padding-top:8px}
 @media (max-width:760px){.risks.single .risk{grid-template-columns:minmax(0,1fr)}}
 .side.one{grid-template-columns:minmax(0,1fr);max-width:640px;margin-top:0}
 
@@ -421,7 +442,13 @@ footer b{color:var(--on-green);font-weight:600}
   @view-transition{navigation:auto}
 }
 header.top{view-transition-name:site-header}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:ease}
+/* The screening page's section bar slides in under the header instead of popping into place. */
+.subnav{view-transition-name:subnav}
+::view-transition-new(subnav):only-child{animation:subnav-in .36s ease both}
+::view-transition-old(subnav):only-child{animation:subnav-out .24s ease both}
+@keyframes subnav-in{from{opacity:0;transform:translateY(-100%)}}
+@keyframes subnav-out{to{opacity:0;transform:translateY(-100%)}}
 /* Reserve the header's space until main.js fills it, so nothing jumps where render-blocking isn't supported. */
 #siteHeader:empty{height:114px}
 
@@ -448,11 +475,9 @@ a.step.end:hover{background:var(--green-hover)}
 .crow summary::-webkit-details-marker{display:none}
 .crow .ctrack{display:block}
 .detail-label{font-size:13px;color:var(--green-num);text-decoration:underline;justify-self:start}
-.chart-detail{font-size:14px;line-height:1.5;color:var(--ink-2);padding:12px;background:var(--panel);border-radius:8px}
+.chart-detail{font-size:14px;line-height:1.5;color:var(--ink-2);padding:12px;background:var(--panel);border-radius:8px;overflow:hidden}
 .chart-detail b{color:var(--ink)}
-.scenario-actions{justify-content:flex-start}
-.scenario-actions [role=status]{flex:1;min-width:0}
-.scenario-actions input[type=text]{width:100%;font:inherit;padding:8px}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px}
 .noscript-note{padding:16px;background:var(--green-soft);color:var(--ink)}
 
 @media print{
@@ -462,6 +487,7 @@ a.step.end:hover{background:var(--green-hover)}
   section,.csec{padding-top:20px!important;scroll-margin-top:0!important}
   .panel,.ex,.cc,.app{box-shadow:none;border-radius:0;padding:12px;background:white}
   .stage{padding:0;overflow:visible}
+  .interactive .phase{grid-area:auto!important;visibility:visible!important;opacity:1!important}
   section.band{background:white;color:var(--ink)}
   .band h2,.band h3,.band .one,.band .body,.band .lede,.band .more,.band .chip{color:var(--ink)}
   .band .v{border-color:var(--rule)}

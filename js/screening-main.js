@@ -5,7 +5,7 @@ import {
   runScreen, thresholdToEnter, describeChange,
 } from './screen.js';
 import {renderScreenTable} from './screen-sections.js';
-import {scenarioControls, readScenario} from './scenario.js';
+import {scenarioSync, readScenario} from './scenario.js';
 import {barRows, harvey, attachTip} from './charts.js';
 import {$, setK, esc, linkCitations, reducedMotion} from './site.js';
 
@@ -199,7 +199,7 @@ function openDrill(code, origin) {
     html += `<div><span class="sub-t">Stage 2</span><dl class="parts">`
       + `<div><dt>Consumer book</dt><dd><b>$${x.bookUSDbn.toFixed(1)}bn</b> ${bookSrc}</dd></div>`
       + `<div><dt>Delinquency signal</dt><dd><b>${(x.signal * 100).toFixed(1)}%</b> · ${esc(x.signalLabel.replace(/\s*\(proxy\)/, ''))} ${sigSrc}${x.proxy ? flag('proxy') : ''}</dd></div>`
-      + `<div><dt>Price index</dt><dd><b>${x.price.toFixed(6)}</b></dd></div>`
+      + `<div><dt>Price index</dt><dd><b>${x.price.toFixed(2)}</b></dd></div>`
       + `<div><dt>Fee pool</dt><dd><b>$${computed.feePoolUSDm.toFixed(1)}M</b> a year (book × signal × ${MODEL_BASE.K} × ${Math.round(CURE * 100)}% × ${MODEL_BASE.fee}% × price)</dd></div>`
       + `<div><dt>Stage-2 score</dt><dd><b>${computed.score.toFixed(2)}</b>, rank ${computed.rank} of ${BASE.stage2.length}</dd></div>`
       + `<div><dt>Result</dt><dd>${after2(code)}</dd></div></dl></div>`;
@@ -289,7 +289,7 @@ function initStress() {
   }
 
   const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
-  const updateURL = scenarioControls($('screenActions'), 'screen', values, base);
+  const updateURL = scenarioSync('screen', values, base);
   set(readScenario('screen', base, inputs));
   Object.values(inputs).forEach(el => el.addEventListener('input', () => { render(); updateURL(); }));
   $('resetScr').addEventListener('click', () => { set(base); render(); updateURL(); });

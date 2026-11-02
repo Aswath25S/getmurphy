@@ -105,12 +105,13 @@ export function renderStaticValues() {
   setK('cure', Math.round(CURE * 100));
   setK('gm', Math.round(GM * 100));
   setK('fee', BASE.fee.toFixed(1));
+  setK('share-base', String(BASE.share));
   setK('K', String(BASE.K));
   DIM.forEach(([k, , w]) => setK('w-' + k, w));
 
   const m = computeAll(BASE), scores = weightedScores(baseWeights()), fit = fitAverages();
   ORDER.forEach((c, j) => {
-    setK('price-' + c, C[c].price.toFixed(6));
+    setK('price-' + c, C[c].price.toFixed(2));
     setK('cost-' + c, C[c].cost.map(v => v.toFixed(1)).join(' / '));
     setK('pool-' + c, Math.round(m[c].pool));
     setK('be-' + c, m[c].be.toFixed(1));
@@ -137,5 +138,6 @@ export function renderStaticValues() {
   const screen = baseScreen();
   setK('n-screen', screen.stage1.survivors.length + screen.stage1.knockedOut.length);
   setK('n-stage1', screen.stage1.survivors.length);
+  setK('n-ko', screen.stage1.knockedOut.length);
   setK('n-stage2', screen.stage2.length);
 }

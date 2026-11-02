@@ -1,8 +1,8 @@
 // sections.js: renderers for the exhibits, shared by the framework pages and the country pages.
-import {C, ORDER, BASE, FIT, RISKS, DIM, PH, VLOG, SRC} from './data.js';
+import {C, ORDER, BASE, GM, FIT, RISKS, DIM, PH, VLOG, SRC} from './data.js';
 import {computeAll, isBase, weightedScores, baseWeights, fitAverages, fmt, money} from './model.js';
 import {SOURCE_REVIEW, SOURCE_REVIEW_DEFAULT, AUDIT_NOTES} from './audit-notes.js';
-import {scenarioControls, readScenario} from './scenario.js';
+import {scenarioSync, readScenario} from './scenario.js';
 import {downloadFinancials} from './export.js';
 import {financialLedger, ledgerValue, LEDGER_NOTE, displayedWeights} from './ledger.js';
 import {barRows, harvey} from './charts.js';
@@ -38,7 +38,7 @@ export function renderMarketTable(tbody) {
 export function renderPoolChart(host, m) {
   barRows(host, ORDER.map(c => ({
     key: c, label: C[c].name, v: m[c].pool, hi: c === 'PL',
-    tip: () => `<b>${C[c].name}</b><br>Fee pool $${m[c].pool.toFixed(0)}M a year<br>Book $${(C[c].book / 1e9).toFixed(0)}bn · ${C[c].sig} · price index ${C[c].price.toFixed(6)}`,
+    tip: () => `<b>${C[c].name}</b><br>Fee pool $${m[c].pool.toFixed(0)}M a year<br>Book $${(C[c].book / 1e9).toFixed(0)}bn · ${C[c].sig} · price index ${C[c].price.toFixed(2)}`,
   })), {min: 0, max: Math.max(...ORDER.map(c => m[c].pool)) * 1.05, show: v => money(v, 0)});
 }
 
@@ -64,13 +64,16 @@ export function renderHarveyLegend(host) {
 }
 
 /* ---------- Exhibit 9: risks ---------- */
+// With a country code, that country's risks only; otherwise every country, grouped under its name.
 export function renderRisks(host, code) {
-  const rows = code ? RISKS.filter(r => r[0] === C[code].name) : RISKS;
-  host.classList.toggle('single', !!code);
-  host.innerHTML = rows.map(([country, title, body, likelihood, impact]) =>
-    `<div class="risk">${code ? '' : `<div class="ctry">${esc(country)}</div>`}<div class="what"><b>${esc(title)}</b><span>${esc(body)}</span></div>`
-    + `<div class="lv"><div>Likelihood ${sevChip(likelihood)}</div><div>Impact ${sevChip(impact)}</div></div></div>`
-  ).join('');
+  const risk = ([, title, body, likelihood, impact]) =>
+    `<div class="risk"><div class="what"><b>${esc(title)}</b><span>${esc(body)}</span></div>`
+    + `<div class="lv"><div>Likelihood ${sevChip(likelihood)}</div><div>Impact ${sevChip(impact)}</div></div></div>`;
+  host.classList.add('single');
+  host.innerHTML = (code ? [code] : ORDER).map(c => {
+    const rows = RISKS.filter(r => r[0] === C[c].name).map(risk).join('');
+    return code ? rows : `<div class="rgroup"><h3 class="rg-h">${esc(C[c].name)}</h3>${rows}</div>`;
+  }).join('');
 }
 
 /* ---------- Exhibit 8: financial model (live) ---------- */
@@ -80,11 +83,13 @@ export function initFinancials() {
 
   const inputs = {fee: sFee, K: sK, share: sShare};
   const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
-  const updateURL = scenarioControls($('finActions'), 'fin', values, BASE);
+  const updateURL = scenarioSync('fin', values, BASE);
   const exportButton = document.createElement('button');
   exportButton.type = 'button'; exportButton.className = 'btn'; exportButton.dataset.action = 'export'; exportButton.textContent = 'Download model CSV';
   exportButton.addEventListener('click', () => downloadFinancials(values()));
-  $('finActions').append(exportButton);
+  // The pre-rendered page already holds a copy of this button, without its handler; replace it.
+  $('finActions').querySelector('[data-action="export"]')?.remove();
+  $('finActions').prepend(exportButton);
 
   function render() {
     const params = {fee: +sFee.value, K: +sK.value, share: +sShare.value};
@@ -103,16 +108,22 @@ export function initFinancials() {
 
     $('finTable').tBodies[0].innerHTML = ORDER.map(c => {
       const r = m[c], x = C[c], ledger = financialLedger(r, x.cost);
+      // Every amount carries its unit; ledger values are exact to $1,000, team costs to $0.1M.
+      const usd = v => { const s = ledgerValue(v); return s.startsWith('−') ? `−$${s.slice(1)}M` : `$${s}M`; };
       return `<tr${c === 'PL' ? ' class="hl"' : ''}><th><a href="${href(countryPath(c))}">${x.name}</a></th><td class="n">${money(r.pool, 0)}</td>`
-        + ledger.revenue.map(v => `<td class="n">${ledgerValue(v)}</td>`).join('')
-        + `<td class="n">${ledger.cost.map(ledgerValue).join(' / ')}</td><td class="n">${ledgerValue(ledger.contribution[2])}</td><td class="n">${r.be.toFixed(2)}%</td><td class="n">${r.be3.toFixed(2)}%</td></tr>`;
+        + ledger.revenue.map(v => `<td class="n">${usd(v)}</td>`).join('')
+        + `<td class="n">${x.cost.map(v => money(v)).join(' / ')}</td><td class="n">${usd(ledger.contribution[2])}</td><td class="n">${r.be.toFixed(2)}%</td><td class="n">${r.be3.toFixed(2)}%</td></tr>`;
     }).join('');
 
     const positive = ORDER.filter(c => m[c].cum > 0).map(c => C[c].name);
     const leader = ORDER.slice().sort((a, b) => m[b].cum - m[a].cum)[0];
     $('finNote').textContent = positive.length
-      ? `${C[leader].name} leads. ${andList(positive)} ${positive.length > 1 ? 'are' : 'is'} positive over 3 years.`
-      : 'No market is positive over 3 years at these settings.';
+      ? `${C[leader].name} keeps the most. ${andList(positive)} ${positive.length > 1 ? 'pay' : 'pays'} back the local team within 3 years.`
+      : 'At these settings, no market pays back its local team within 3 years.';
+    // Explain any market that still loses money in year 3: what is left of its revenue after call costs is below its team cost.
+    const short = ORDER.filter(c => m[c].con[2] < 0).map(c =>
+      ` ${C[c].name} still loses money in year 3: its ${money(m[c].rev[2])} of revenue leaves ${money(m[c].rev[2] * GM)} after call costs, less than its ${money(C[c].cost[2])} team.`);
+    $('finNote').textContent += short.join('');
   }
 
   $('finRounding').textContent = LEDGER_NOTE;
@@ -132,7 +143,7 @@ export function initScorecard() {
   const defaults = Object.fromEntries(DIM.map(([k, , w]) => [k, w]));
   const inputs = Object.fromEntries(DIM.map(([k]) => [k, $('w-' + k)]));
   const values = () => Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, +el.value]));
-  const updateURL = scenarioControls($('scoreActions'), 'score', values, defaults);
+  const updateURL = scenarioSync('score', values, defaults);
   const set = ws => DIM.forEach(([k], i) => { $('w-' + k).value = ws[i]; });
   function render() {
     const ws = DIM.map(([k]) => +$('w-' + k).value);
@@ -143,7 +154,7 @@ export function initScorecard() {
     ranked.forEach(r => { $('tot-' + r.code).textContent = r.score.toFixed(2); });
     barRows($('rankChart'), ranked.map((r, i) => ({
       key: r.code, rank: sum ? i + 1 : null, label: C[r.code].name, v: r.score, hi: r.code === 'PL',
-      tip: () => `<b>${C[r.code].name}</b><br>Weighted score ${r.score.toFixed(2)} of 5`,
+      tip: () => `<b>${C[r.code].name}</b><br>Overall score ${r.score.toFixed(2)} of 5`,
     })), {min: 0, max: 5, show: v => v.toFixed(2)});
     const [first, second] = ranked;
     $('rankNote').textContent = sum
