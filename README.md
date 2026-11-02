@@ -1,6 +1,6 @@
 # Murphy's Next Market
 
-An independent market-entry case study for a Murphy Founder's Associate application. It screens 24 countries, compares four in depth, and presents a financial model, adjustable scorecard, entry plan and 83 numbered sources. The base recommendation is Poland first, Colombia light, Austria as an add-on, and Saudi Arabia on hold.
+An independent market-entry case study for a Murphy Founder's Associate application. It screens 24 countries, compares four in depth, and presents a financial model, adjustable scorecard, entry plan and 83 numbered sources. The base recommendation is Poland first, then a small entry into Colombia, Austria as an add-on, and Saudi Arabia on hold.
 
 This is not affiliated with or endorsed by Murphy. Research was checked on 30–31 October 2026. Sourced facts, assumptions and author judgements are distinguished in the case. The historical verification log records that research snapshot; code changes do not imply the external sources have been reverified.
 
@@ -30,7 +30,7 @@ npm run test:browser
 
 Once Chromium is installed, `npm run check` runs the independent audit, unit tests, build, static checks and browser tests in order. Browser tests start and stop their own server on port 4173 and never reuse another preview server. This keeps tests pointed at `dist/` even when a separate server serves source templates on port 8000.
 
-Unit tests cover published base-case results, shared model/screen precision, calculated break points, all 784 primary screen-slider combinations, URL validation and CSV reconciliation. Static checks cover all 17 pages, navigation, citation anchors, IDs and excluded publication files. Browser checks cover every page at 360, 400, 768, 1280 and 1600px, content without JavaScript, scenarios, exports, reset buttons, sorting, drill-downs, keyboard interactions and print visibility. Optional font requests are blocked during browser tests to exercise the fallback font.
+Unit tests cover published base-case results, shared model/screen precision, calculated break points, all 784 primary screen-slider combinations, URL validation and CSV reconciliation. Static checks cover all 18 pages, navigation, citation anchors, IDs and excluded publication files. Browser checks cover every page at 360, 400, 768, 1280 and 1600px, content without JavaScript, scenarios, exports, reset buttons, sorting, drill-downs, keyboard interactions and print visibility. Optional font requests are blocked during browser tests to exercise the fallback font.
 
 GitHub Actions runs the same checks on pushes and pull requests. Failed browser runs upload traces in `test-results/`.
 
@@ -64,7 +64,7 @@ Rankings, fee pools and sensitivity thresholds are calculated, never manually ma
 
 ## Share or export a scenario
 
-Financial, scorecard and screen controls write validated, page-specific parameters into the current URL. Copying the browser URL or using **Copy scenario link** restores the settings when opened or reloaded. A manual copy field appears if clipboard access is unavailable. **Reset** removes that page's scenario parameters while retaining unrelated parameters and anchors.
+Financial, scorecard and screen controls write validated, page-specific parameters into the current URL. Copying the browser URL restores the settings when opened or reloaded. **Reset** removes that page's scenario parameters while retaining unrelated parameters and anchors.
 
 For example: `/framework/financials.html?fin.fee=2&fin.share=2.5`. Financial parameters are percentages except `K`, the flow multiplier. Screen controls use `screen.wA`, `screen.minDebt`, `screen.minNPL`, and country override keys (`AT`, `IE`, `DK`, `FI`). Screen signal parameters are percentages; the internal model uses fractions. Scorecard parameters use `score.market`, `score.competition`, `score.fit`, `score.finance`, and `score.risk`.
 
@@ -72,7 +72,9 @@ For example: `/framework/financials.html?fin.fee=2&fin.share=2.5`. Financial par
 
 ## Deploy
 
-Vercel uses `npm ci`, runs `npm run build`, and publishes only `dist/`, as configured in `vercel.json`. Import this repository with Framework Preset **Other**. `.vercelignore` excludes historical material, documentation and tests from the upload, while preserving the build scripts and package lockfile. No deployment was performed as part of these local changes.
+Vercel uses `npm ci`, runs `npm run build`, and publishes only `dist/`, as configured in `vercel.json`. Import this repository with Framework Preset **Other**; the build, install and output settings come from `vercel.json`. `.vercelignore` excludes historical material, documentation and tests from the upload, while preserving the build scripts and package lockfile. `cleanUrls` serves pages without `.html` (for example `/framework/market`); internal links still end in `.html` and are redirected once.
+
+**Analytics.** `js/main.js` loads Vercel Web Analytics (`/_vercel/insights/script.js`) on every page, which records one page view per page load. It is skipped on `localhost` and `127.0.0.1`, so local runs and tests are not counted. Turn it on in the Vercel dashboard: open the project, go to **Analytics**, and click **Enable**; the script path only exists after that and the next deployment.
 
 For Netlify or other static hosting, run `npm ci && npm run build` and publish `dist/`. GitHub Pages must publish that generated directory through an Actions workflow or artifact; publishing the repository root would expose source and historical files and omit pre-rendering.
 

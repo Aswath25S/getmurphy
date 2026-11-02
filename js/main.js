@@ -63,6 +63,16 @@ if (PAGE === 'countries' && globalThis.window) {
 // Arriving on a deep link (e.g. index.html#terms) jumps straight to it, with no smooth scroll from the top. It is
 // re-aligned when the page is revealed (prerendered pages) and after web fonts change the page height.
 // Smooth scrolling for in-page links is switched on only after that. (Skipped when pre-rendering at build time.)
+// Vercel Web Analytics: one page view per page load on the deployed site. Skipped on this machine (localhost) so
+// local runs and tests aren't counted; the script only exists once the site is deployed on Vercel.
+if (globalThis.window && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const insights = document.createElement('script');
+  insights.defer = true;
+  insights.src = '/_vercel/insights/script.js';
+  document.head.append(insights);
+}
+
 if (globalThis.window) {
   markScrollables();
   const html = document.documentElement;
