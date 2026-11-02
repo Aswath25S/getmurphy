@@ -26,6 +26,7 @@ export const PAGES = [
   {id: 'scorecard', n: '08', nav: 'Scorecard', title: 'Scorecard', path: 'framework/scorecard.html'},
   {id: 'plan', n: '09', nav: 'Plan', title: 'Entry plan', path: 'framework/plan.html'},
   {id: 'sources', n: '10', nav: 'Sources', title: 'Method & sources', path: 'framework/sources.html'},
+  {id: 'about', n: '', nav: 'About', title: 'About', path: 'framework/about.html'},
 ];
 export const countryPath = code => `countries/${SLUG[code]}.html`;
 
@@ -34,7 +35,7 @@ export function renderChrome() {
   const active = {country: 'countries', screening: 'screen'}[PAGE] || PAGE;
   const link = (id, label, path) =>
     `<li><a href="${href(path)}"${id === active ? ' class="on" aria-current="page"' : ''}>${label}</a></li>`;
-  const framework = PAGES.filter(p => p.id !== 'sources');
+  const framework = PAGES.filter(p => !['sources', 'about'].includes(p.id));
   $('siteHeader').innerHTML =
     `<div class="g"><div class="in bar">`
     + `<a class="brand" href="${ROOT || './'}">Market Entry Case Study <small>Independent</small></a>`
@@ -46,6 +47,7 @@ export function renderChrome() {
     + `<li class="sep" aria-hidden="true"></li>`
     + link('countries', 'Countries', 'countries/index.html')
     + link('sources', 'Sources', 'framework/sources.html')
+    + link('about', 'About', 'framework/about.html')
     + `</ol></nav>`;
 
   // Keep the active link in view when the link row scrolls (small screens). Scroll the list, not the page.
@@ -61,8 +63,9 @@ export function renderChrome() {
 export function renderPager() {
   const host = $('pager');
   if (!host) return;
-  // Same order as the nav bar: the framework pages, then the country cases, then sources.
-  const order = [...PAGES.filter(p => p.id !== 'sources'), {id: 'countries', n: '', title: 'Countries', path: 'countries/index.html'}, PAGES.find(p => p.id === 'sources')];
+  // Same order as the nav bar: the framework pages, then the country cases, sources and about.
+  const page = id => PAGES.find(p => p.id === id);
+  const order = [...PAGES.filter(p => !['sources', 'about'].includes(p.id)), {id: 'countries', n: '', title: 'Countries', path: 'countries/index.html'}, page('sources'), page('about')];
   const i = order.findIndex(p => p.id === PAGE);
   const prev = i > 0 ? order[i - 1] : {n: '', title: 'Overview', path: ''};
   const next = order[i + 1];
