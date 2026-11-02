@@ -2,7 +2,7 @@
 import {BASE, ORDER} from './data.js';
 import {computeAll} from './model.js';
 import {initTooltip} from './charts.js';
-import {$, PAGE, renderChrome, renderPager, renderStaticValues, linkCitations} from './site.js';
+import {$, PAGE, renderChrome, renderPager, renderStaticValues, linkCitations, markScrollables} from './site.js';
 import {
   renderVerdictBand, renderMarketTable, renderPoolChart, competitionCard, renderFitTable, renderHarveyLegend,
   renderRisks, initFinancials, initScorecard, buildPlan, nextCard, renderTriggers, renderMethod,
@@ -64,6 +64,7 @@ if (PAGE === 'countries' && globalThis.window) {
 // re-aligned when the page is revealed (prerendered pages) and after web fonts change the page height.
 // Smooth scrolling for in-page links is switched on only after that. (Skipped when pre-rendering at build time.)
 if (globalThis.window) {
+  markScrollables();
   const html = document.documentElement;
   const jumpToHash = () => {
     const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));

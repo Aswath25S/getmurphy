@@ -136,6 +136,16 @@ td small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-
 td.n,th.n{text-align:right}
 tr.hl th,tr.hl td{background:var(--green-soft)}
 .wide{min-width:680px}
+/* Tables that scroll sideways on small screens keep numbers on one line, so rows stay short. */
+.tscroll td.n{white-space:nowrap}
+#marketTable{min-width:1120px}
+#marketTable td{min-width:200px}
+#marketTable td:last-child{min-width:280px}
+#finTable{min-width:1020px}
+.swipe{font-size:13px;color:var(--muted);margin:0 0 8px}
+.app > .swipe{margin:16px clamp(16px,3vw,24px) 8px}
+@media (max-width:760px){.ctl label br{display:none}}
+.swipe[hidden]{display:none}
 
 /* ---------- framework flow (Exhibit 1) ---------- */
 .flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
@@ -206,9 +216,12 @@ tr.hl th,tr.hl td{background:var(--green-soft)}
 .controls:not(.c4) .ctl{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px;align-items:start}
 .controls:not(.c4) .ctl input{align-self:center}
 .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
+.ctl output{white-space:nowrap}
 .ctl output{color:var(--green-num);font-variant-numeric:tabular-nums}
 .ctl small{font-size:13px;color:var(--muted);line-height:1.4}
 input[type=range]{width:100%;accent-color:var(--green);cursor:pointer}
+/* On touch screens, give sliders a finger-sized hit area without changing how they look. */
+@media (pointer:coarse){input[type=range]{height:32px;margin-block:0}}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .note{font-size:15px;color:var(--ink-2)}
 .btn{font:inherit;font-size:14.5px;font-weight:500;background:var(--page);border:1px solid var(--rule);border-radius:10px;padding:8px 14px;color:var(--ink);cursor:pointer}
@@ -230,6 +243,7 @@ a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 /* ---------- scorecard (Exhibit 8) ---------- */
 .wcell{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .wcell input{width:110px}
+@media (max-width:560px){.wcell input{width:76px}}
 .wcell output{width:40px;text-align:right;color:var(--green-num);font-variant-numeric:tabular-nums}
 
 /* ---------- plan steps (Exhibit 11): a step bar across the top, the selected step's card below ---------- */
@@ -355,12 +369,12 @@ td small .flag,.ko-row .flag{margin-left:4px}
 .s1table th,.s1table td{padding:12px 9px}
 .s1table thead th{white-space:normal;vertical-align:bottom;font-size:13.5px}
 .s2table{min-width:900px}
-button.sort{all:unset;cursor:pointer;color:inherit}
+button.sort{all:unset;cursor:pointer;color:inherit;padding-block:6px}
 button.sort:hover{color:var(--ink)}
 button.sort:focus-visible,.rowbtn:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
 th[aria-sort="ascending"] button.sort::after{content:" ↑";color:var(--green-num)}
 th[aria-sort="descending"] button.sort::after{content:" ↓";color:var(--green-num)}
-.rowbtn{all:unset;cursor:pointer;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.rowbtn{all:unset;cursor:pointer;padding-block:6px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
 #s1Table tbody tr{cursor:pointer}
 #s1Table tbody tr:hover th,#s1Table tbody tr:hover td{background:var(--panel)}
 #s1Table tbody tr[aria-current] th,#s1Table tbody tr[aria-current] td{background:var(--green-soft)}
@@ -387,14 +401,14 @@ th[aria-sort="descending"] button.sort::after{content:" ↓";color:var(--green-n
 .slope circle.hi{fill:var(--green-bar)}
 .slope text{fill:var(--ink-2);font-size:13px;font-family:var(--f)}
 .slope text.hi{fill:var(--ink);font-weight:600}
-.slope text.ax{fill:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.slope text.ax{fill:var(--muted);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
 .controls.c4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
 @media (max-width:900px){.controls.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.controls.c4{grid-template-columns:minmax(0,1fr)}}
 .shortchips{display:flex;flex-wrap:wrap;gap:8px}
 .change{font-weight:600;font-size:16px}
 .more-src{font-size:13px;color:var(--muted);white-space:nowrap}
-footer a{color:var(--on-green);font-weight:500}
+footer a{color:var(--on-green);font-weight:500;display:inline-block;padding-block:6px}
 
 /* ---------- country pages ---------- */
 .switch{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
@@ -412,6 +426,7 @@ footer a{color:var(--on-green);font-weight:500}
 .switch a:hover{color:var(--ink);border-color:var(--ink-2)}
 .backlink{justify-self:start;font-size:15px;font-weight:600;color:var(--green-num);text-decoration:none;margin-bottom:-8px}
 .backlink:hover{text-decoration:underline}
+@media (max-width:560px){.switch{flex-wrap:wrap;overflow:visible}}
 .switch a[aria-current="page"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .ccard{text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
 .ccard:hover{border-color:var(--ink-2);transform:translateY(-2px)}

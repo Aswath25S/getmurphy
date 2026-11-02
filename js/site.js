@@ -74,6 +74,24 @@ export function renderPager() {
   host.innerHTML = card(prev, 'prev') + (next ? card(next, 'next') : '');
 }
 
+/* ---------- wide tables ---------- */
+// Above any table too wide for the screen, show a short hint that it scrolls sideways.
+export function markScrollables() {
+  document.querySelectorAll('.tscroll').forEach(box => {
+    let hint = box.previousElementSibling;
+    if (!hint?.classList.contains('swipe')) {
+      hint = document.createElement('p');
+      hint.className = 'swipe';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = 'Swipe the table sideways to see every column →';
+      box.before(hint);
+    }
+    const update = () => { hint.hidden = box.scrollWidth <= box.clientWidth + 2; };
+    update();
+    addEventListener('resize', update);
+  });
+}
+
 /* ---------- citations ---------- */
 // Turn every plain-text "[n]" under root into a link to source n: the page's own list when it has one,
 // otherwise the sources page.
